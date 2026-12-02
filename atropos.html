@@ -219,7 +219,7 @@ go run . serve --case demo-case      # or ./atropos serve --case demo-case</pre>
       </div></div>
       <div class="step"><div class="step-n">4</div><div class="step-b">
         <h5>Open Analysis</h5>
-        <p>Twenty-one things out of place in nine kinds. Press <strong>Tag these as anomalies</strong>, go back to the timeline and search <code>tag:anomaly</code>. Below them, under <em>Contradictions about file times</em>, <code>upd.exe</code>: created in 2019 according to the file table, on 20 November according to the change journal.</p>
+        <p>Twenty things out of place in nine kinds. Press <strong>Tag these as anomalies</strong>, go back to the timeline and search <code>tag:anomaly</code>. Below them, under <em>Contradictions about file times</em>, <code>upd.exe</code>: created in 2019 according to the file table, on 20 November according to the change journal.</p>
       </div></div>
       <div class="step"><div class="step-n">5</div><div class="step-b">
         <h5>Browse the stick</h5>
@@ -551,6 +551,7 @@ go run . serve --case demo-case      # or ./atropos serve --case demo-case</pre>
       <img class="shot" src="Images/atropos/analysis.png" alt="The Analysis tab: findings grouped by kind, each with its reason, a caution, the sources that show it, first and last times, and a link to its events">
       <p class="shot-cap">Things out of place in the demo case: a Defender detection, encoded and hidden PowerShell, an LSASS dump, PowerShell running code in memory, and more.</p>
       <h3>Things out of place</h3>
+      <p>The change journal records a file's name but not its folder. When the same computer's file table is on the timeline, the folder is found there, so the file is one finding with the other artefacts that name it.</p>
       <div class="v-wrap"><table class="v-table"><thead><tr><th>Finding</th><th>What is looked for</th></tr></thead><tbody>
 <tr><td class="k"><strong>Windows program name in the wrong folder</strong></td><td><code>svchost.exe</code>, <code>lsass.exe</code> and the like outside the folders Windows keeps them in</td></tr>
 <tr><td class="k"><strong>Name one character away from a Windows program</strong></td><td><code>scvhost.exe</code>, <code>svch0st.exe</code>, <code>lsasss.exe</code></td></tr>
