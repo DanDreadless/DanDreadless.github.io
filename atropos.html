@@ -201,13 +201,13 @@ go run . serve --case demo-case      # or ./atropos serve --case demo-case</pre>
         <li><strong>09:14&ndash;12:05</strong> icarus and svc_hermes move between the three computers: Remote Desktop, the Finance share, PsExec, a remote service, PowerShell remoting, a remote scheduled task, WMI and DCOM.</li>
         <li><strong>10:40</strong> a local account <code>prometheus</code> is made on WS-ICARUS and put in Administrators.</li>
         <li><strong>10:48</strong> a Run key and a Startup shortcut start an encoded PowerShell command at logon.</li>
-        <li><strong>10:51</strong> PowerShell downloads and runs a script in memory, which starts <code>upd.exe</code> (whose creation time is later set back to 2019). The PowerShell log is cleared at 12:14, but its old records are still in it.</li>
+        <li><strong>10:51</strong> PowerShell downloads and runs a script in memory, which starts <code>upd.exe</code> (whose creation time is later set back to 2019). The PowerShell log is cleared at 12:14, but its old records are still in it. SRUM shows <code>upd.exe</code> sending about 50 MB out over the next two hours.</li>
         <li><strong>11:52&ndash;12:24</strong> a USB stick: <code>procdump64.exe</code> writes <code>LSASS.DMP</code> to it on WS-ICARUS, and <code>svcupd.exe</code> runs from it on SRV-DELPHI. The next day the stick is imaged.</li>
       </ul>
       <p><strong>Things to try:</strong></p>
       <div class="step"><div class="step-n">1</div><div class="step-b">
         <h5>Read the timeline</h5>
-        <p>405 events. Drag across the chart to zoom into the morning of 20 November. Click the <strong>execution</strong> chip under <em>Evidence of</em> to see every program run, from every source. Click a row to see everything read from it.</p>
+        <p>425 events. Drag across the chart to zoom into the morning of 20 November. Click the <strong>execution</strong> chip under <em>Evidence of</em> to see every program run, from every source. Click a row to see everything read from it.</p>
       </div></div>
       <div class="step"><div class="step-n">2</div><div class="step-b">
         <h5>Search</h5>
@@ -219,7 +219,7 @@ go run . serve --case demo-case      # or ./atropos serve --case demo-case</pre>
       </div></div>
       <div class="step"><div class="step-n">4</div><div class="step-b">
         <h5>Open Analysis</h5>
-        <p>Twenty things out of place in nine kinds. Press <strong>Tag these as anomalies</strong>, go back to the timeline and search <code>tag:anomaly</code>. Below them, under <em>Contradictions about file times</em>, <code>upd.exe</code>: created in 2019 according to the file table, on 20 November according to the change journal.</p>
+        <p>Twenty-one things out of place in nine kinds. Press <strong>Tag these as anomalies</strong>, go back to the timeline and search <code>tag:anomaly</code>. Below them, under <em>Contradictions about file times</em>, <code>upd.exe</code>: created in 2019 according to the file table, on 20 November according to the change journal.</p>
       </div></div>
       <div class="step"><div class="step-n">5</div><div class="step-b">
         <h5>Browse the stick</h5>
