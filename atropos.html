@@ -449,7 +449,7 @@ go run . serve --case demo-case      # or ./atropos serve --case demo-case</pre>
         <li><strong>Withdraw</strong> a note from the same panel. It is struck through, not erased: the record shows it was made and withdrawn.</li>
         <li><strong>Groups</strong> are timelines you build from picked events: one for the intrusion, one for the exfiltration, one for a user. Press <strong>+ New group</strong>, tick events (shift-click ticks a run), and choose the group under <strong>Add selected to group</strong>. With nothing ticked, the same list adds every event the current search shows. Click a group's chip to view only it; it can be exported or reported on by itself.</li>
       </ul>
-      <div class="callout"><strong>Re-parse before you annotate.</strong> Parsing an item again (after an upgrade, say) makes a new run with new events; notes on the old run's events stay with the old run.</div>
+      <div class="callout"><strong>Notes and parsing again.</strong> Parsing an item again (after an upgrade, say) makes a new run with new events. Tags, comments and group membership are copied to the same events of the new run, matched by record, time and kind of time, and marked as carried from the earlier parse. A note whose event the new run does not have, or has twice, stays with the earlier run; the audit log gives the counts.</div>
 
       <!-- ── Evidence tab ── -->
       <h2 id="evidence-tab"><i class="bi bi-archive me-2" style="color:var(--accent);"></i>The Evidence Tab</h2>
@@ -471,7 +471,7 @@ go run . serve --case demo-case      # or ./atropos serve --case demo-case</pre>
         </table>
       </div>
       <ul>
-        <li><strong>Parse again</strong> reads an item afresh as a new run; the earlier run is kept and still verifies.</li>
+        <li><strong>Parse again</strong> reads an item afresh as a new run; the earlier run is kept and still verifies, and notes are carried to the same events of the new run.</li>
         <li><strong>After an upgrade</strong>, items read by an older version of a reader are marked, and one button, <strong>Bring N items up to date</strong>, parses them all again.</li>
         <li><strong>Exclude from case&hellip;</strong> takes an item that does not belong (the wrong machine's image) out of the timeline, the counts, exports, the report's timeline and the checks, with a reason. Nothing is deleted, it still verifies, the report lists it as excluded, and <strong>Include again</strong> brings it back.</li>
         <li><strong>Pictures</strong> (JPEG, PNG, GIF, WebP, BMP, recognised by content) are shown in their details. Nothing else is ever handed to the browser to display: an SVG or web page named <code>photo.jpg</code> is refused.</li>
