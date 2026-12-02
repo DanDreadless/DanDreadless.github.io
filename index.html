@@ -625,11 +625,11 @@
 <section class="section section-alt" id="atropos">
   <div class="container">
     <p class="s-sub mb-1">Atropos — A Forensic Timeline Tool</p>
-    <h2 class="s-head">Every Artefact. One Timeline.</h2>
+    <h2 class="s-head">A Timeline Tool for Windows Investigations</h2>
     <p style="color:var(--muted); font-size:.95rem; max-width:720px; margin:.5rem 0 1.5rem;">
-      The answers in a Windows investigation are scattered across dozens of artefacts, each with its own format and
-      its own idea of time. Atropos reads them, keeps the evidence untouched, and lines everything up in UTC, then
-      shows how the computers of a case connected and what looks out of place.
+      Atropos reads event logs, registry hives, prefetch, the <code>$MFT</code>, browser profiles and other Windows
+      artefacts, keeps an untouched copy of each, and puts their events on one timeline in UTC. It also pairs up
+      connections between the computers in a case and lists things that look out of place.
     </p>
     <div style="text-align:center; margin-bottom:1.5rem;">
       <img src="Images/atropos/timeline.png" alt="The Atropos timeline of the demo case" style="max-width:100%; height:auto; border:1px solid var(--border); border-radius:8px;">
@@ -639,15 +639,15 @@
       <div class="col-sm-6 col-lg-4">
         <div class="f-card">
           <div class="f-icon"><i class="bi bi-file-earmark-binary"></i></div>
-          <h5>Reads What Matters</h5>
+          <h5>What It Reads</h5>
           <p>Event logs, registry hives with their transaction logs, prefetch, the <code>$MFT</code> and journal, browsers, shortcuts, Defender, and files inside disk images.</p>
         </div>
       </div>
       <div class="col-sm-6 col-lg-4">
         <div class="f-card">
           <div class="f-icon"><i class="bi bi-search"></i></div>
-          <h5>Search That Answers Questions</h5>
-          <p>&ldquo;What ran?&rdquo; is one click on <em>execution</em>. Filters for host, source, meaning, time zone and site, and text inside every file.</p>
+          <h5>Search and Filters</h5>
+          <p>Pick <em>execution</em> to list every program run, from every source that records one. Filter by host, source, time zone or website, and search the text inside files.</p>
         </div>
       </div>
       <div class="col-sm-6 col-lg-4">
@@ -660,22 +660,22 @@
       <div class="col-sm-6 col-lg-4">
         <div class="f-card">
           <div class="f-icon"><i class="bi bi-exclamation-diamond"></i></div>
-          <h5>What Is Out of Place</h5>
+          <h5>Checks</h5>
           <p>Programs in the wrong folder, look-alike names, encoded PowerShell, downloads that ran, cleared logs, and timestamps that contradict each other.</p>
         </div>
       </div>
       <div class="col-sm-6 col-lg-4">
         <div class="f-card">
           <div class="f-icon"><i class="bi bi-lock"></i></div>
-          <h5>Evidence Stays Evidence</h5>
-          <p>Write-once storage under each file's hash, append-only events and notes, a hash-chained audit log, and a verify command that proves it.</p>
+          <h5>Evidence Handling</h5>
+          <p>Write-once storage under each file's hash, append-only events and notes, a hash-chained audit log, and a command that checks all of it.</p>
         </div>
       </div>
       <div class="col-sm-6 col-lg-4">
         <div class="f-card">
           <div class="f-icon"><i class="bi bi-play-circle"></i></div>
-          <h5>A Demo to Explore</h5>
-          <p>A made-up three-computer intrusion ships with the source: build it in one command and see every view with something in it.</p>
+          <h5>A Demo Case</h5>
+          <p>Made-up evidence from three computers comes with the source. One command builds a case from it, so you can try every view before using your own data.</p>
         </div>
       </div>
 

@@ -152,7 +152,7 @@
         <li><strong>Files are identified by their contents, never their names.</strong> A renamed hive is still a hive, and the reason for each identification is recorded (&ldquo;signature regf at offset 0&rdquo;).</li>
         <li><strong>No silent guesses.</strong> An assumed time zone is marked, an ambiguous date is not parsed, an inferred value says it is inferred, and a file that could not be read fully says what was skipped.</li>
         <li><strong>Evidence is treated as hostile.</strong> Each file is read in a separate worker process with a time limit, so a damaged or malicious file fails on its own instead of taking the case down.</li>
-        <li><strong>Provable.</strong> <code>atropos verify</code> re-hashes every stored file, recomputes every run's event digest, and walks the hash-chained audit log.</li>
+        <li><strong>Checkable.</strong> <code>atropos verify</code> re-hashes every stored file, recomputes every run's event digest, and walks the hash-chained audit log.</li>
       </ul>
 
       <!-- ── Install ── -->
@@ -179,7 +179,8 @@ go build -o atropos .        # atropos.exe on Windows</pre>
 go run . serve --case demo-case      # or ./atropos serve --case demo-case</pre>
       <p>
         The build script adds each computer's folder under its host name, stating its time zone (UTC), its address
-        and full name, and that WS-ICARUS's clock is three minutes fast, exactly as you would on the Details tab. Open
+        and full name, and that WS-ICARUS's clock is three minutes fast, exactly as you would on the Details tab. It adds the image of a
+        USB stick as evidence from no computer. Open
         the address <code>serve</code> prints.
       </p>
       <div class="v-wrap">
@@ -201,12 +202,12 @@ go run . serve --case demo-case      # or ./atropos serve --case demo-case</pre>
         <li><strong>10:40</strong> a local account <code>prometheus</code> is made on WS-ICARUS and put in Administrators.</li>
         <li><strong>10:48</strong> a Run key and a Startup shortcut start an encoded PowerShell command at logon.</li>
         <li><strong>10:51</strong> PowerShell downloads and runs a script in memory, which starts <code>upd.exe</code> (whose creation time is later set back to 2019). The PowerShell log is cleared at 12:14, but its old records are still in it.</li>
-        <li><strong>11:52&ndash;12:24</strong> a USB stick: <code>procdump64.exe</code> writes <code>LSASS.DMP</code> to it on WS-ICARUS, and <code>svcupd.exe</code> runs from it on SRV-DELPHI.</li>
+        <li><strong>11:52&ndash;12:24</strong> a USB stick: <code>procdump64.exe</code> writes <code>LSASS.DMP</code> to it on WS-ICARUS, and <code>svcupd.exe</code> runs from it on SRV-DELPHI. The next day the stick is imaged.</li>
       </ul>
       <p><strong>Things to try:</strong></p>
       <div class="step"><div class="step-n">1</div><div class="step-b">
         <h5>Read the timeline</h5>
-        <p>395 events. Drag across the chart to zoom into the morning of 20 November. Click the <strong>execution</strong> chip under <em>Evidence of</em> to see every program run, from every source. Click a row to see everything read from it.</p>
+        <p>405 events. Drag across the chart to zoom into the morning of 20 November. Click the <strong>execution</strong> chip under <em>Evidence of</em> to see every program run, from every source. Click a row to see everything read from it.</p>
       </div></div>
       <div class="step"><div class="step-n">2</div><div class="step-b">
         <h5>Search</h5>
@@ -218,9 +219,13 @@ go run . serve --case demo-case      # or ./atropos serve --case demo-case</pre>
       </div></div>
       <div class="step"><div class="step-n">4</div><div class="step-b">
         <h5>Open Analysis</h5>
-        <p>Twenty things out of place in nine kinds. Press <strong>Tag these as anomalies</strong>, go back to the timeline and search <code>tag:anomaly</code>. Below them, under <em>Contradictions about file times</em>, <code>upd.exe</code>: created in 2019 according to the file table, on 20 November according to the change journal.</p>
+        <p>Twenty-one things out of place in nine kinds. Press <strong>Tag these as anomalies</strong>, go back to the timeline and search <code>tag:anomaly</code>. Below them, under <em>Contradictions about file times</em>, <code>upd.exe</code>: created in 2019 according to the file table, on 20 November according to the change journal.</p>
       </div></div>
       <div class="step"><div class="step-n">5</div><div class="step-b">
+        <h5>Browse the stick</h5>
+        <p>On the <strong>Images</strong> tab, open <code>KINGSTON-DT3.E01</code>. Its notes say the image verified against the hash stored in it. In its FAT volume, <code>tools</code> holds <code>svcupd.exe</code> and a deleted file listed as <code>_SASS.DMP</code>: FAT drops the first letter of a deleted name, and the prefetch file of <code>procdump64.exe</code> names it <code>LSASS.DMP</code>. The folder's modified time, 12:23:10, is when it was deleted on SRV-DELPHI.</p>
+      </div></div>
+      <div class="step"><div class="step-n">6</div><div class="step-b">
         <h5>Take the report</h5>
         <p><strong>Case report&hellip;</strong> (top right) verifies the case and writes one HTML document: every item with its hashes, how it was read, the hosts, your notes and groups, and the audit trail.</p>
       </div></div>
@@ -242,7 +247,7 @@ go run . serve --case demo-case      # or ./atropos serve --case demo-case</pre>
         <p>Drag files or whole folders onto the page, or press <strong>Add evidence</strong>, and say which host they come from. Add everything from one computer together, including its <code>SYSTEM</code> hive if you have it.</p>
       </div></div>
       <div class="step"><div class="step-n">4</div><div class="step-b">
-        <h5>Look, narrow, keep</h5>
+        <h5>Narrow it down</h5>
         <p>The timeline fills as each file is read. Use the chart to find busy periods, the chips and the search box to narrow down, and tags and groups to keep what matters.</p>
       </div></div>
       <div class="step"><div class="step-n">5</div><div class="step-b">
@@ -741,7 +746,7 @@ atropos report  --case case1 --format html -o case1-report.html</pre>
       <!-- ── Verified ── -->
       <h2 id="verified"><i class="bi bi-check2-square me-2" style="color:var(--accent);"></i>How It Is Checked</h2>
       <p>
-        An unverified forensic tool is not one. Besides its tests, Atropos's output is compared record by record with
+        Besides its tests, Atropos's output is compared record by record with
         established tools on the same input, and every difference is explained or fixed. The repository's
         <a href="https://github.com/DanDreadless/atropos/blob/main/docs/COMPARISON.md" target="_blank">docs/COMPARISON.md</a>
         records each comparison: the tool and version, the input and its hash, counts on each side, every difference
