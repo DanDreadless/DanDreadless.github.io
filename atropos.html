@@ -298,6 +298,12 @@ go run . serve --case demo-case      # or ./atropos serve --case demo-case</pre>
         make, model, serial number, storage, and how, when and by whom it was collected and acquired. The fields follow
         the SWGDE report-writing requirements, ISO/IEC 17025 clause 7.8, ISO/IEC 27037 and NIST SP 800-86.
       </p>
+      <p>
+        When several computers were collected together, <strong>Copy from another host&hellip;</strong> in a host's form
+        fills its empty fields from a host already described: only the domain or workgroup, the time zone, and when, by
+        whom, where, how and with what tool it was collected. Serial numbers, names, addresses and clock differences are
+        never copied. Nothing is saved until you press Save.
+      </p>
       <p>From the command line, the same with <code>--detail</code>, stated before the files are read:</p>
       <pre>atropos ingest --case D:\cases\2026-041 --host WS-042 \
   --detail time_zone=Europe/London --detail "clock_offset=3 minutes ahead" \
