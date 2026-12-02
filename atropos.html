@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Atropos documentation: a forensic timeline tool for Windows investigations. Event logs, registry, prefetch, $MFT, browser profiles, shortcuts and disk images on one UTC timeline, connections between hosts, and checks for what is out of place. One binary, runs locally.">
+  <meta name="keywords" content="atropos, forensic timeline, dfir, digital forensics, windows forensics, super timeline, evtx, registry, prefetch, mft, lateral movement, incident response, open source">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; style-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; img-src 'self' https://img.shields.io data:; font-src https://cdn.jsdelivr.net; connect-src https://cdn.jsdelivr.net;">
+  <title>Atropos - Documentation</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="custom.css">
+  <link rel="shortcut icon" type="image/png" href="Images/favicon.png">
+  <style>
+    .shot { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; margin: 1rem 0 .4rem; }
+    .shot-cap { color: var(--muted); font-size: .78rem; margin-bottom: 1.4rem; }
+    .v-table td.k { white-space: nowrap; }
+    .v-table td { vertical-align: top; }
+    .docs-content h3 { font-size: 1.05rem; margin-top: 1.6rem; }
+  </style>
+</head>
+<body>
+
+<!-- ── Navbar ─────────────────────────────────────────────────────────────── -->
+<nav class="navbar navbar-expand-lg fixed-top">
+  <div class="container">
+    <a class="navbar-brand" href="index.html">
+      <img src="Images/vault-logo.png" alt="DanDreadless">
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav ms-auto align-items-center">
+        <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="minos.html">Minos</a></li>
+        <li class="nav-item"><a class="nav-link" href="carapace.html">Carapace</a></li>
+        <li class="nav-item"><a class="nav-link" href="vault1337.html">Vault1337</a></li>
+        <li class="nav-item"><a class="nav-link" href="insight.html">Insight</a></li>
+        <li class="nav-item"><a class="nav-link" href="cyberdeck.html">Cyberdeck</a></li>
+        <li class="nav-item"><a class="nav-link active" href="atropos.html">Atropos</a></li>
+        <li class="nav-item">
+          <a class="nav-link nav-gh" href="https://github.com/DanDreadless/atropos" target="_blank">
+            <i class="bi bi-github me-1"></i>GitHub
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ── Page header ────────────────────────────────────────────────────────── -->
+<div class="hero" style="padding: 3.5rem 1rem 3rem;">
+  <div class="container">
+    <p class="s-sub mb-1" style="color:var(--muted);">A forensic timeline tool &middot; Windows investigations &middot; runs on your own machine</p>
+    <img src="Images/atropos/atropos-logo.jpg" alt="Atropos" style="max-width:min(620px,88vw); width:100%; height:auto; margin-bottom:1rem;">
+    <p class="sub" style="max-width:680px; margin:0 auto 1.5rem;">
+      Give Atropos the artefacts of a case and it keeps an untouched, hashed copy of each, works out what every file
+      is from its contents, reads it, and puts every dated thing it finds on one searchable UTC timeline. Then it pairs
+      the two ends of connections between computers and points out what looks out of place.
+    </p>
+    <div class="cta">
+      <a href="#install" class="btn-v solid"><i class="bi bi-download me-1"></i>Install</a>
+      <a href="#demo" class="btn-v outline"><i class="bi bi-play-circle me-1"></i>Try the Demo</a>
+      <a href="https://github.com/DanDreadless/atropos" target="_blank" class="btn-v outline"><i class="bi bi-github me-1"></i>View on GitHub</a>
+    </div>
+    <div class="badge-row">
+      <img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="License: Apache 2.0">
+      <img src="https://img.shields.io/badge/Go-1.26+-00ADD8?logo=go&logoColor=white" alt="Go 1.26+">
+      <img src="https://img.shields.io/badge/Windows%20%7C%20Linux%20%7C%20macOS-555" alt="Windows, Linux, macOS">
+      <img src="https://img.shields.io/badge/status-pre--release-orange" alt="Status: pre-release">
+    </div>
+  </div>
+</div>
+
+<!-- ── Docs body ──────────────────────────────────────────────────────────── -->
+<div class="container section">
+  <div class="docs-wrap">
+
+    <aside class="docs-sidebar">
+      <ul class="d-nav">
+        <li class="d-group">Overview</li>
+        <li><a href="#overview">What is Atropos</a></li>
+        <li><a href="#principles">How It Treats Evidence</a></li>
+
+        <li class="d-group">Getting Started</li>
+        <li><a href="#install">Install</a></li>
+        <li><a href="#demo">The Demo Case</a></li>
+        <li><a href="#first-case">Your First Case</a></li>
+        <li><a href="#adding">Adding Evidence</a></li>
+        <li><a href="#hosts">Hosts, Zones &amp; Clocks</a></li>
+
+        <li class="d-group">Using Atropos</li>
+        <li><a href="#timeline">The Timeline</a></li>
+        <li><a href="#search">Searching</a></li>
+        <li><a href="#evidence-of">Evidence Of&hellip;</a></li>
+        <li><a href="#notes">Tags, Comments &amp; Groups</a></li>
+        <li><a href="#evidence-tab">The Evidence Tab</a></li>
+        <li><a href="#images">Disk &amp; Disc Images</a></li>
+        <li><a href="#connections">Connections</a></li>
+        <li><a href="#analysis">Analysis</a></li>
+        <li><a href="#reports">Reports &amp; Exports</a></li>
+
+        <li class="d-group">Reference</li>
+        <li><a href="#parses">What It Parses</a></li>
+        <li><a href="#timezones">Time Zones</a></li>
+        <li><a href="#caveats">Reading the Results</a></li>
+        <li><a href="#cli">Command Line</a></li>
+        <li><a href="#integrity">Integrity &amp; the Audit Log</a></li>
+        <li><a href="#security">Security Model</a></li>
+        <li><a href="#verified">How It Is Checked</a></li>
+        <li><a href="#limits">Limits</a></li>
+        <li><a href="#developing">Developing</a></li>
+        <li><a href="#license">License</a></li>
+      </ul>
+    </aside>
+
+    <main class="docs-content">
+
+      <!-- ── Overview ── -->
+      <h2 id="overview"><i class="bi bi-clock-history me-2" style="color:var(--accent);"></i>What is Atropos</h2>
+      <p>
+        Most Windows investigations end up asking the same questions: what ran, who logged on and from where, which
+        files were opened, what was downloaded, what was set to start automatically, and in what order. The answers are
+        scattered across dozens of artefacts, each with its own format, its own idea of time and its own caveats.
+        Atropos reads them all and puts them on one timeline.
+      </p>
+      <p>
+        It is a single program. <code>atropos serve</code> opens a case (a folder) and serves a web interface on your
+        own machine; you drop evidence onto the page, and the timeline fills as each file is read. Everything can also
+        be done from the command line.
+      </p>
+      <img class="shot" src="Images/atropos/timeline.png" alt="The Atropos timeline: search box, chips for each kind of evidence, a histogram, and rows of events from three hosts">
+      <p class="shot-cap">The timeline of the demo case, zoomed to the morning of the incident: event logs, registry, prefetch, browser history and more from three computers, all in UTC.</p>
+      <p>What it gives you, beyond reading the files:</p>
+      <ul>
+        <li><strong>One timeline in UTC</strong>, where every event says how its time zone was established, and times that had to be assumed are marked.</li>
+        <li><strong>What each event is evidence of</strong>: execution, file opening, account use, persistence, browsing and so on, so &ldquo;what ran?&rdquo; is one click.</li>
+        <li><strong>Several hosts in one case</strong>, each with its own time zone and clock difference, and the timeline readable across them.</li>
+        <li><strong>Connections between hosts</strong>: the two ends of each Remote Desktop session, file share connection and program started remotely, paired from each computer's own logs, drawn as a graph and as lanes.</li>
+        <li><strong>Checks no single artefact can make</strong>: programs where they should not be, commands attackers use, file times that contradict each other.</li>
+        <li><strong>A case report</strong> in one HTML file, with hashes, versions, your notes and the verification result.</li>
+      </ul>
+      <div class="callout"><strong>Open-source (Apache 2.0):</strong> source, issues and releases at <a href="https://github.com/DanDreadless/atropos" target="_blank">github.com/DanDreadless/atropos</a>. Atropos is <strong>pre-release</strong>: it is tested against public sample artefacts and a small amount of real data, and compared record by record with established tools (see <a href="#verified">How It Is Checked</a>), but it has not yet been used on casework. Check what matters against a second tool.</div>
+
+      <!-- ── Principles ── -->
+      <h2 id="principles"><i class="bi bi-shield-check me-2" style="color:var(--accent);"></i>How It Treats Evidence</h2>
+      <ul>
+        <li><strong>Evidence is never changed.</strong> Originals are only ever read. Each file is copied into the case's vault under its SHA-256 and made read-only; SHA-1 and MD5 are recorded too.</li>
+        <li><strong>Nothing is ever deleted or overwritten.</strong> Evidence, events, parse runs, your notes and the audit log are append-only. A correction is a new entry; an item added by mistake is <em>excluded</em> with a reason, not removed.</li>
+        <li><strong>Files are identified by their contents, never their names.</strong> A renamed hive is still a hive, and the reason for each identification is recorded (&ldquo;signature regf at offset 0&rdquo;).</li>
+        <li><strong>No silent guesses.</strong> An assumed time zone is marked, an ambiguous date is not parsed, an inferred value says it is inferred, and a file that could not be read fully says what was skipped.</li>
+        <li><strong>Evidence is treated as hostile.</strong> Each file is read in a separate worker process with a time limit, so a damaged or malicious file fails on its own instead of taking the case down.</li>
+        <li><strong>Provable.</strong> <code>atropos verify</code> re-hashes every stored file, recomputes every run's event digest, and walks the hash-chained audit log.</li>
+      </ul>
+
+      <!-- ── Install ── -->
+      <h2 id="install"><i class="bi bi-download me-2" style="color:var(--accent);"></i>Install</h2>
+      <p>Atropos is written in Go and builds to one binary for Windows, Linux or macOS. With <a href="https://go.dev/dl/" target="_blank">Go 1.26 or later</a> installed:</p>
+      <pre>go install github.com/DanDreadless/atropos@latest</pre>
+      <p>or from a clone, which you need anyway for the demo case:</p>
+      <pre>git clone https://github.com/DanDreadless/atropos.git
+cd atropos
+go build -o atropos .        # atropos.exe on Windows</pre>
+      <p>
+        There is nothing else to install: no database server, no Python, no services. The web interface is built into
+        the binary and needs only a modern browser (Edge, Chrome or Firefox).
+      </p>
+
+      <!-- ── Demo ── -->
+      <h2 id="demo"><i class="bi bi-play-circle me-2" style="color:var(--accent);"></i>The Demo Case</h2>
+      <p>
+        The repository's <code>demo/</code> folder holds made-up evidence from the three computers of a made-up
+        company, <em>olympus.example</em>, telling one story on 20 November 2026. None of it comes from a real machine,
+        person or network. It is the quickest way to see what each part of Atropos does.
+      </p>
+      <pre>bash demo/build.sh                   # Windows: powershell -ExecutionPolicy Bypass -File demo\build.ps1
+go run . serve --case demo-case      # or ./atropos serve --case demo-case</pre>
+      <p>
+        The build script adds each computer's folder under its host name, stating its time zone (UTC), its address
+        and full name, and that WS-ICARUS's clock is three minutes fast, exactly as you would on the Details tab. Open
+        the address <code>serve</code> prints.
+      </p>
+      <div class="v-wrap">
+        <table class="v-table">
+          <thead><tr><th>Computer</th><th>What it is</th></tr></thead>
+          <tbody>
+            <tr><td class="k"><strong>WS-ICARUS</strong></td><td>icarus's Windows laptop, joined to the domain OLYMPUS. Its clock is three minutes fast.</td></tr>
+            <tr><td class="k"><strong>SRV-DELPHI</strong></td><td>The file server, with the Finance share.</td></tr>
+            <tr><td class="k"><strong>DC-OLYMPUS</strong></td><td>The domain controller.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>The story, in true time (UTC):</strong></p>
+      <ul>
+        <li><strong>08:43&ndash;08:47</strong> icarus searches for procdump, downloads <code>procdump64.exe</code> and <code>mimi.zip</code> from tools.example.com; Chrome judges the zip dangerous, Defender quarantines it.</li>
+        <li><strong>08:46</strong> <code>procdump64.exe</code> runs (prefetch, UserAssist, BAM, ShimCache).</li>
+        <li><strong>08:55</strong> someone at 203.0.113.45 signs in to SRV-DELPHI by Remote Desktop as <code>svc_hermes</code>.</li>
+        <li><strong>09:14&ndash;12:05</strong> icarus and svc_hermes move between the three computers: Remote Desktop, the Finance share, PsExec, a remote service, PowerShell remoting, a remote scheduled task, WMI and DCOM.</li>
+        <li><strong>10:40</strong> a local account <code>prometheus</code> is made on WS-ICARUS and put in Administrators.</li>
+        <li><strong>10:48</strong> a Run key and a Startup shortcut start an encoded PowerShell command at logon.</li>
+        <li><strong>10:51</strong> PowerShell downloads and runs a script in memory, which starts <code>upd.exe</code> (whose creation time is later set back to 2019). The PowerShell log is cleared at 12:14, but its old records are still in it.</li>
+        <li><strong>11:52&ndash;12:24</strong> a USB stick: <code>procdump64.exe</code> writes <code>LSASS.DMP</code> to it on WS-ICARUS, and <code>svcupd.exe</code> runs from it on SRV-DELPHI.</li>
+      </ul>
+      <p><strong>Things to try:</strong></p>
+      <div class="step"><div class="step-n">1</div><div class="step-b">
+        <h5>Read the timeline</h5>
+        <p>378 events. Drag across the chart to zoom into the morning of 20 November. Click the <strong>execution</strong> chip under <em>Evidence of</em> to see every program run, from every source. Click a row to see everything read from it.</p>
+      </div></div>
+      <div class="step"><div class="step-n">2</div><div class="step-b">
+        <h5>Search</h5>
+        <p><code>procdump</code>, <code>host:WS-ICARUS category:execution</code>, <code>source:prefetch</code>, <code>type:"event-logged (recovered)"</code> (the PowerShell records recovered from the cleared log), <code>domain:tools.example.com</code>.</p>
+      </div></div>
+      <div class="step"><div class="step-n">3</div><div class="step-b">
+        <h5>Open Connections</h5>
+        <p>17 connections between the hosts: each Remote Desktop session with its length, the shares, the programs started remotely, and the same USB stick and the same file on two computers. Switch to <strong>Lanes</strong> to follow the path in time.</p>
+      </div></div>
+      <div class="step"><div class="step-n">4</div><div class="step-b">
+        <h5>Open Analysis</h5>
+        <p>Twenty things out of place in nine kinds. Press <strong>Tag these as anomalies</strong>, go back to the timeline and search <code>tag:anomaly</code>.</p>
+      </div></div>
+      <div class="step"><div class="step-n">5</div><div class="step-b">
+        <h5>Take the report</h5>
+        <p><strong>Case report&hellip;</strong> (top right) verifies the case and writes one HTML document: every item with its hashes, how it was read, the hosts, your notes and groups, and the audit trail.</p>
+      </div></div>
+      <p>The repository's <code>demo/README.md</code> tells the story minute by minute and names the artefact behind each step.</p>
+
+      <!-- ── First case ── -->
+      <h2 id="first-case"><i class="bi bi-folder-plus me-2" style="color:var(--accent);"></i>Your First Case</h2>
+      <div class="step"><div class="step-n">1</div><div class="step-b">
+        <h5>Start the server</h5>
+        <pre>atropos serve --case D:\cases\2026-041</pre>
+        <p>A case is a folder; it is created if it does not exist. <code>serve</code> prints an address ending in <code>?token=&hellip;</code>. Open that exact address: the token signs your browser in, and changes every time the server starts (an old bookmark will ask for the new one). One Atropos process works on a case at a time.</p>
+      </div></div>
+      <div class="step"><div class="step-n">2</div><div class="step-b">
+        <h5>Describe the hosts</h5>
+        <p>On the <strong>Details</strong> tab, add each computer the case is about: its name, and its time zone as a zone name such as <code>Europe/London</code>. If you know its clock was off, state the difference (<code>3 minutes ahead</code>, <code>90 seconds behind</code>). See <a href="#hosts">Hosts, Zones &amp; Clocks</a>.</p>
+      </div></div>
+      <div class="step"><div class="step-n">3</div><div class="step-b">
+        <h5>Add evidence</h5>
+        <p>Drag files or whole folders onto the page, or press <strong>Add evidence</strong>, and say which host they come from. Add everything from one computer together, including its <code>SYSTEM</code> hive if you have it.</p>
+      </div></div>
+      <div class="step"><div class="step-n">4</div><div class="step-b">
+        <h5>Look, narrow, keep</h5>
+        <p>The timeline fills as each file is read. Use the chart to find busy periods, the chips and the search box to narrow down, and tags and groups to keep what matters.</p>
+      </div></div>
+      <div class="step"><div class="step-n">5</div><div class="step-b">
+        <h5>Write it up</h5>
+        <p>Fill in the case details, run <strong>Verify integrity</strong>, and take a <strong>Case report</strong>. Write down the audit hash the verification ends with, somewhere outside the case.</p>
+      </div></div>
+
+      <!-- ── Adding evidence ── -->
+      <h2 id="adding"><i class="bi bi-box-arrow-in-down me-2" style="color:var(--accent);"></i>Adding Evidence</h2>
+      <p>
+        Anything can be added. What Atropos has a reader for goes on the timeline; everything else is still hashed,
+        stored, and has its text indexed so a search finds it. For each file, in order:
+      </p>
+      <ol>
+        <li>It is copied into the vault while SHA-256, SHA-1 and MD5 are computed. The original is only read.</li>
+        <li>Its arrival is written to the audit log with the hashes, who added it and when.</li>
+        <li>It is identified from its contents, and the reason is recorded.</li>
+        <li>It is read by a separate worker process. Archives (zip, tar, gzip) are unpacked and each member becomes evidence in its own right. Disk images are not unpacked (see <a href="#images">Disk &amp; Disc Images</a>). A file whose contents are already in the case is recorded as a duplicate and not read twice.</li>
+      </ol>
+      <h3>Practical points</h3>
+      <ul>
+        <li><strong>Add one computer's artefacts together</strong>, in one submission. A <code>SYSTEM</code> hive in a submission supplies the computer's name and time zone for the rest of it.</li>
+        <li><strong>Add registry hives with their transaction logs</strong> (<code>NTUSER.DAT.LOG1</code>, <code>.LOG2</code>&hellip;). A hive copied from a running computer often has its last changes only in its logs. Atropos matches logs to their hive by content, applies them as Windows would, and says which entries it used. A hive that needed its logs and did not get them is marked <em>partial</em>; add the logs later and the hive is read again.</li>
+        <li><strong>Add a browser database's <code>-wal</code> file with it.</strong> It is matched by content and applied to a working copy, never to the evidence.</li>
+        <li><strong>Use the command line for downloaded files.</strong> A browser cannot see alternate data streams, so files dropped on the page lose their <code>Zone.Identifier</code> (where a download came from). <code>atropos ingest</code> on Windows keeps them.</li>
+        <li><strong>Files exported by forensic tools</strong> (<code>$MFT</code>, <code>$J</code>, <code>$LogFile</code> from FTK Imager) often keep the Hidden and System attributes, which hide them from Explorer and the file picker. Clear them on your copies (<code>attrib -h -s "C:\exported\*"</code>; the content and hash are unchanged) or add the folder with <code>atropos ingest</code>.</li>
+        <li><strong>Large folders</strong> (a browser profile, a user's AppData) upload in parts with a progress bar. A file the browser cannot read, usually because a program has it open, is listed and recorded; close the program and add it again.</li>
+        <li><strong>Evidence from no computer</strong> (a packet capture's logs, firewall or cloud logs, a phone export) is added as <em>not from a host</em>, with a description of where it came from.</li>
+      </ul>
+
+      <!-- ── Hosts ── -->
+      <h2 id="hosts"><i class="bi bi-pc-display me-2" style="color:var(--accent);"></i>Hosts, Zones &amp; Clocks</h2>
+      <p>
+        Every submission belongs to a host described on the <strong>Details</strong> tab, or is stated to come from
+        none. The host's name is on every event from it (the <strong>Host</strong> chips and <code>host:</code> filter
+        it), and what you state for it is used in three ways:
+      </p>
+      <ul>
+        <li><strong>Time zone.</strong> Artefacts that record local time (some logs, network history, FAT volumes) are converted with it. A zone read from the computer's own <code>SYSTEM</code> hive in the same submission takes precedence, being evidence; where the two disagree, the item's notes say so.</li>
+        <li><strong>Other names and IP addresses.</strong> The Connections tab matches one host's records of another by these. The <code>SYSTEM</code> hive also gives the computer's domain name and the last address of each interface, used where you state none.</li>
+        <li><strong>Clock difference.</strong> How far the computer's clock was from true time. Connections between hosts are paired after taking it off, so a three-minute-fast laptop still pairs to the second. The timeline itself shows each time as the artefact recorded it.</li>
+      </ul>
+      <img class="shot" src="Images/atropos/details.png" alt="The Details tab: a host's form with identification and system fields, and the time zone read from the evidence beside the stated one">
+      <p class="shot-cap">A host's details. Where the evidence holds a value (here the time zone from the SYSTEM hive), it is shown beside the field for comparison. Changes are kept as a history.</p>
+      <p>
+        The Details tab also holds the case-level facts a report needs and no artefact can supply: case reference,
+        examiner, who asked for the examination and under what authority, and for each computer its exhibit reference,
+        make, model, serial number, storage, and how, when and by whom it was collected and acquired. The fields follow
+        the SWGDE report-writing requirements, ISO/IEC 17025 clause 7.8, ISO/IEC 27037 and NIST SP 800-86.
+      </p>
+      <p>From the command line, the same with <code>--detail</code>, stated before the files are read:</p>
+      <pre>atropos ingest --case D:\cases\2026-041 --host WS-042 \
+  --detail time_zone=Europe/London --detail "clock_offset=3 minutes ahead" \
+  --detail ip_addresses=10.1.4.42 --detail other_names=WS-042.corp.local  E:\triage\WS-042</pre>
+
+      <!-- ── Timeline ── -->
+      <h2 id="timeline"><i class="bi bi-list-columns-reverse me-2" style="color:var(--accent);"></i>The Timeline</h2>
+      <p>Each row is one moment an artefact recorded. The columns:</p>
+      <div class="v-wrap">
+        <table class="v-table">
+          <thead><tr><th>Column</th><th>What it says</th></tr></thead>
+          <tbody>
+            <tr><td class="k"><strong>Time (UTC)</strong></td><td>Always UTC, to the precision the artefact holds (often 100 nanoseconds).</td></tr>
+            <tr><td class="k"><strong>TZ</strong></td><td>A dot for how the time zone was established; hover over it. An orange row means the zone was <em>assumed</em>: treat that time with care.</td></tr>
+            <tr><td class="k"><strong>MACB</strong></td><td>For file times only: Modified, Accessed, Changed (the file's record) and Born, in the layout <code>mactime</code> and log2timeline use. Dots mean the time is not a file time.</td></tr>
+            <tr><td class="k"><strong>Evidence of</strong></td><td>What the event tells you: a program ran, a file was opened, an account was used&hellip; See <a href="#evidence-of">Evidence Of</a>.</td></tr>
+            <tr><td class="k"><strong>Meaning</strong></td><td>What this particular time is. <code>program-executed (prefetch)</code> and <code>file-modified (shimcache)</code> are different claims even about the same file.</td></tr>
+            <tr><td class="k"><strong>Source</strong></td><td>The kind of artefact: <code>evtx</code>, <code>registry</code>, <code>mft</code>, <code>browser</code>, <code>prefetch</code>&hellip;</td></tr>
+            <tr><td class="k"><strong>Host, User</strong></td><td>As the artefact or the submission gives them.</td></tr>
+            <tr><td class="k"><strong>Item</strong></td><td>The evidence file the event was read from; hover for its path.</td></tr>
+            <tr><td class="k"><strong>Message</strong></td><td>The event in a sentence, with any tags and groups in front.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        <strong>The chart</strong> above the rows counts events over time for the current search. Drag across it to zoom;
+        <strong>Zoom out</strong> steps back and <strong>Whole timeline</strong> returns to everything. The button beside
+        the search box switches between oldest and newest first.
+      </p>
+      <p>
+        <strong>Opening an event.</strong> Click a row. The panel shows the time to the nanosecond and as it was stored
+        in the source, how the zone was decided, every field the reader extracted, where in the file the record sits,
+        and the evidence item and parse run it came from, with buttons to jump to that item or show only its events.
+        Some events get a read-out of their own: a browser visit (how the page was reached, the page it came from, the
+        search, time on page), a Defender detection (the threat, severity, every place it was found with hashes and
+        size, what Defender did).
+      </p>
+      <img class="shot" src="Images/atropos/event-defender.png" alt="A Defender detection opened in the side panel: threat, severity, category, the file found with its SHA-256 and size, status, process and user">
+      <p class="shot-cap">A Defender detection from its DetectionHistory file, opened. The threat, its severity, the file with the hash and size Defender kept, the process that was running, and what was done.</p>
+      <p>
+        <strong>The address bar always holds the current view</strong>: search, zoom, group and open event. Copy it into
+        your notes and it brings you back to exactly that place while the same server is running.
+      </p>
+      <h3>Keyboard</h3>
+      <div class="v-wrap">
+        <table class="v-table">
+          <thead><tr><th>Key</th><th>Does</th></tr></thead>
+          <tbody>
+            <tr><td class="k"><code>/</code></td><td>Go to the search box</td></tr>
+            <tr><td class="k"><code>&darr;</code> <code>&uarr;</code> or <code>j</code> <code>k</code></td><td>Open the next or previous event</td></tr>
+            <tr><td class="k"><code>Esc</code></td><td>Close the open event, or leave the box you are typing in</td></tr>
+            <tr><td class="k"><code>?</code></td><td>The built-in user guide</td></tr>
+            <tr><td class="k">Shift-click a tick box</td><td>Tick every row between it and the last one ticked</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- ── Search ── -->
+      <h2 id="search"><i class="bi bi-search me-2" style="color:var(--accent);"></i>Searching</h2>
+      <p>
+        Words are matched from their start, and all of them must be present: <code>powersh enc</code> finds events
+        mentioning both &ldquo;powershell&rdquo; and &ldquo;encodedcommand&rdquo;. Everything else is a filter of the
+        form <code>name:value</code>. A minus sign in front of a word or a filter excludes it. Several values of one
+        field mean either of them (<code>source:prefetch source:evtx</code>); different fields narrow each other.
+      </p>
+      <div class="v-wrap">
+        <table class="v-table">
+          <thead><tr><th>Filter</th><th>Finds</th></tr></thead>
+          <tbody>
+            <tr><td class="k"><code>"exact phrase"</code></td><td>The whole word or phrase, not just its start</td></tr>
+            <tr><td class="k"><code>-svchost</code></td><td>Events that do not mention it</td></tr>
+            <tr><td class="k"><code>category:execution</code></td><td>One &ldquo;Evidence of&rdquo; group (the chips do the same)</td></tr>
+            <tr><td class="k"><code>source:evtx</code></td><td>One kind of artefact</td></tr>
+            <tr><td class="k"><code>type:"program-last-run (bam)"</code></td><td>One exact meaning; quote it when it has spaces</td></tr>
+            <tr><td class="k"><code>host:WS-042</code> <code>user:alice</code></td><td>The host the evidence came from; the user as the artefact recorded them</td></tr>
+            <tr><td class="k"><code>macb:m</code> <code>macb:mb</code></td><td>File times that are a modification; both modified and born</td></tr>
+            <tr><td class="k"><code>tz:assumed</code></td><td>Events whose time zone had to be assumed</td></tr>
+            <tr><td class="k"><code>tag:anomaly</code> <code>group:Malware</code></td><td>Events you, or an analysis, have marked</td></tr>
+            <tr><td class="k"><code>evidence:12</code></td><td>Events read from item 12 alone</td></tr>
+            <tr><td class="k"><code>from:12</code></td><td>Item 12 and everything that came out of it: every file taken from an image, every member of an archive</td></tr>
+            <tr><td class="k"><code>file:ntuser</code></td><td>Any item whose name or path contains the text; <code>file:"Users/alice"</code> works on paths inside an image</td></tr>
+            <tr><td class="k"><code>item:NTUSER.DAT</code></td><td>Every item of that name, wherever it came from</td></tr>
+            <tr><td class="k"><code>kind:windows-registry-hive</code></td><td>Every item of one kind, as the Evidence tab names it</td></tr>
+            <tr><td class="k"><code>submission:2</code></td><td>Everything added together in the second submission</td></tr>
+            <tr><td class="k"><code>domain:example.com</code></td><td>Browser visits and downloads for a site and its subdomains, not other sites containing the name</td></tr>
+            <tr><td class="k"><code>evidence:25 visit:812</code></td><td>One browser visit, by the browser's own number in that history file</td></tr>
+            <tr><td class="k"><code>id:41,57</code></td><td>Those events exactly (Analysis findings use this)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Filters combine: <code>from:3 category:execution -source:registry powershell</code> is &ldquo;programs run,
+        according to anything but the registry, among what came out of image 3, mentioning PowerShell&rdquo;.
+      </p>
+      <img class="shot" src="Images/atropos/search-execution.png" alt="The timeline filtered with category:execution host:WS-ICARUS, showing ShimCache, Amcache, prefetch, Security 4688, UserAssist and PowerShell events together">
+      <p class="shot-cap"><code>category:execution host:WS-ICARUS</code>: everything that says a program ran on one computer, from ShimCache, Amcache, prefetch, the Security log, UserAssist and a PowerShell transcript, in one list.</p>
+      <p>
+        <strong>The chips</strong> under the search box count what the current search finds: <em>Evidence of</em>,
+        <em>Source</em>, <em>Host</em>, and <em>Time zone from</em> under the chart. Chips picked in one row mean either;
+        rows narrow each other. Within a row the counts leave out that row's own choice, so after picking
+        <em>execution</em> you can still see how many <em>account</em> events there are.
+      </p>
+      <p>
+        <strong>Text inside files.</strong> When a search has plain words in it, files whose own text contains them are
+        listed above the table, even if they put nothing on the timeline: a script, a note, or a file Atropos has no
+        reader for.
+      </p>
+      <p>
+        <strong>Finding what came from where.</strong> The <strong>From</strong> list beside the search box lists every
+        image, every archive things were taken out of, every item name and every submission; pick one to narrow the
+        timeline and every count to it. It writes a <code>from:</code>, <code>evidence:</code>, <code>item:</code> or
+        <code>submission:</code> filter into the search box, so you can add to it.
+      </p>
+
+      <!-- ── Evidence of ── -->
+      <h2 id="evidence-of"><i class="bi bi-diagram-3 me-2" style="color:var(--accent);"></i>Evidence Of&hellip;</h2>
+      <p>
+        Every event is put in one group by what it is evidence of, following the &ldquo;Evidence of&hellip;&rdquo;
+        grouping taught in Windows forensics. The group says what kind of claim the event makes; it does not make the
+        claim stronger than its artefact. Read the Meaning column with it, and treat one artefact as a lead and two
+        independent ones as a finding.
+      </p>
+      <div class="v-wrap">
+        <table class="v-table">
+          <thead><tr><th>Group</th><th>Comes from</th><th>How to read it</th></tr></thead>
+          <tbody>
+            <tr><td class="k"><strong>execution</strong></td><td>Prefetch; UserAssist and BAM; ShimCache and Amcache; SRUM; Security 4688, Sysmon 1, PowerShell 4103/4104, Task Scheduler; Defender's telemetry; the Run dialog</td><td>Prefetch, UserAssist, BAM, 4688 and Sysmon 1 show a run. ShimCache and Amcache only show Windows saw the file (ShimCache's time is the file's modified time). UserAssist and BAM name a user; prefetch does not.</td></tr>
+            <tr><td class="k"><strong>file-opening</strong></td><td>Shortcuts and jump lists; recent documents, Open/Save dialogs, typed paths; shellbags; Explorer searches; Notepad and Notepad++ tabs; OneDrive; Windows Search</td><td>Strong evidence of a person's activity, tied to the profile that holds it. Most lists keep only the latest time per entry. The file need not exist any more.</td></tr>
+            <tr><td class="k"><strong>file-system</strong></td><td><code>$MFT</code> (<code>$STANDARD_INFORMATION</code> and <code>$FILE_NAME</code>), the change journal, <code>$LogFile</code>, index slack, FAT/exFAT/ext volumes, prefetch volumes</td><td>The bulk of most timelines. <code>$STANDARD_INFORMATION</code> can be changed by any program; <code>$FILE_NAME</code> and the journal are much harder to alter, which Analysis compares. A copied file keeps its modified time but gets a new created time.</td></tr>
+            <tr><td class="k"><strong>browser</strong></td><td>Chromium and Firefox history, downloads, cookies, form data, logins (never passwords), bookmarks, sessions, extensions; IE typed URLs</td><td><code>browser</code> is what this machine recorded; <code>browser-synced</code> came from another device on the same account and is not evidence this machine was used. A cookie shows a site was contacted, not looked at.</td></tr>
+            <tr><td class="k"><strong>browser-automatic</strong></td><td>Chromium and Firefox history</td><td>A redirect hop, a frame, a start-up page: the browser loaded it by itself. Leave it out when asking what someone looked at.</td></tr>
+            <tr><td class="k"><strong>account</strong></td><td>Security log logons, failures, account changes, Kerberos/NTLM; Remote Desktop and WinRM logs; SAM accounts and local groups; the SECURITY hive's domain</td><td>The logon type matters: 2 at the keyboard, 3 network, 10 Remote Desktop, 5 a service. A failed logon is an attempt, not access.</td></tr>
+            <tr><td class="k"><strong>network</strong></td><td>Share access (5140/5145), connections (5156), RDP client, BITS, Sysmon network and DNS, firewall changes, SRUM, network history</td><td>SRUM figures are totals over about an hour. Most connections are not logged at all without Sysmon or auditing.</td></tr>
+            <tr><td class="k"><strong>persistence</strong></td><td>Services (7045, 4697), scheduled tasks (4698&ndash;4702, task files), autostart keys, Winlogon, WMI subscriptions</td><td>A key's last write says it changed then, not which value. Much persistence is legitimate: look at the path and the program.</td></tr>
+            <tr><td class="k"><strong>device</strong></td><td>Partition 1006, DriverFrameworks, Kernel-PnP, Security 6416, USBSTOR and mount-point keys, MountPoints2</td><td>Match volume serial numbers with shortcuts and prefetch to show files used from a drive.</td></tr>
+            <tr><td class="k"><strong>registry</strong></td><td>Every key's last-write time; deleted keys recovered from the hive</td><td>A key's last write covers any change by anyone, Windows included. Use it to date a change you have another reason to look at.</td></tr>
+            <tr><td class="k"><strong>security</strong></td><td>Defender (event log, detection history, MPLog); logs cleared (1102, 104); time changed (4616); audit policy</td><td>A cleared log or protection switched off is significant in itself. The audit policy says which Security events were being written at all: no 4688 auditing means no 4688 events to find.</td></tr>
+            <tr><td class="k"><strong>deletion</strong></td><td>Recycle Bin, change journal deletes, freed ext inodes, OneDrive SafeDelete, Security 4660</td><td>The Recycle Bin shows a person deleted it in Explorer; the journal shows any deletion by anything.</td></tr>
+            <tr><td class="k"><strong>log</strong></td><td>Everything else with a date</td><td>Context, not evidence of a kind of activity.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- ── Notes ── -->
+      <h2 id="notes"><i class="bi bi-tags me-2" style="color:var(--accent);"></i>Tags, Comments &amp; Groups</h2>
+      <p>Your notes sit in a layer of their own: they never alter an event, and each is recorded in the audit log under your name.</p>
+      <ul>
+        <li><strong>Tag or comment:</strong> open an event and type under <em>Examiner notes</em>. Enter adds a single word as a tag and anything longer as a comment. Tags show in front of the message and are searched with <code>tag:</code>.</li>
+        <li><strong>Withdraw</strong> a note from the same panel. It is struck through, not erased: the record shows it was made and withdrawn.</li>
+        <li><strong>Groups</strong> are timelines you build from picked events: one for the intrusion, one for the exfiltration, one for a user. Press <strong>+ New group</strong>, tick events (shift-click ticks a run), and choose the group under <strong>Add selected to group</strong>. With nothing ticked, the same list adds every event the current search shows. Click a group's chip to view only it; it can be exported or reported on by itself.</li>
+      </ul>
+      <div class="callout"><strong>Re-parse before you annotate.</strong> Parsing an item again (after an upgrade, say) makes a new run with new events; notes on the old run's events stay with the old run.</div>
+
+      <!-- ── Evidence tab ── -->
+      <h2 id="evidence-tab"><i class="bi bi-archive me-2" style="color:var(--accent);"></i>The Evidence Tab</h2>
+      <p>One row for every item in the case. Click a row for its hashes, where it came from, how it was identified, which reader handled it and that reader's notes.</p>
+      <img class="shot" src="Images/atropos/evidence.png" alt="The Evidence tab listing items with their type, status, event count, size, SHA-256 and notes, one opened to show its origin and hashes">
+      <p class="shot-cap">The Evidence tab. The open item is the cleared PowerShell log: its notes say three older records were recovered from its unused space.</p>
+      <div class="v-wrap">
+        <table class="v-table">
+          <thead><tr><th>Status</th><th>Means</th></tr></thead>
+          <tbody>
+            <tr><td class="k"><strong>parsed</strong></td><td>Read by the reader for its kind, without complaint.</td></tr>
+            <tr><td class="k"><strong>partial</strong></td><td>Read, but something was skipped or could not be decoded; the notes say what. The events that did come out are sound.</td></tr>
+            <tr><td class="k"><strong>generic</strong></td><td>No reader for this kind, or nothing recognised. The text is indexed and a program's build time taken, nothing else.</td></tr>
+            <tr><td class="k"><strong>unpacked</strong></td><td>An archive; its members are listed under it.</td></tr>
+            <tr><td class="k"><strong>duplicate</strong></td><td>The same contents as an earlier item. Stored and read once.</td></tr>
+            <tr><td class="k"><strong>queued, processing</strong></td><td>Waiting, or being read now.</td></tr>
+            <tr><td class="k"><strong>interrupted</strong></td><td>Atropos was stopped while reading it. Press <strong>Parse again</strong>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li><strong>Parse again</strong> reads an item afresh as a new run; the earlier run is kept and still verifies.</li>
+        <li><strong>After an upgrade</strong>, items read by an older version of a reader are marked, and one button, <strong>Bring N items up to date</strong>, parses them all again.</li>
+        <li><strong>Exclude from case&hellip;</strong> takes an item that does not belong (the wrong machine's image) out of the timeline, the counts, exports, the report's timeline and the checks, with a reason. Nothing is deleted, it still verifies, the report lists it as excluded, and <strong>Include again</strong> brings it back.</li>
+        <li><strong>Pictures</strong> (JPEG, PNG, GIF, WebP, BMP, recognised by content) are shown in their details. Nothing else is ever handed to the browser to display: an SVG or web page named <code>photo.jpg</code> is refused.</li>
+      </ul>
+
+      <!-- ── Images ── -->
+      <h2 id="images"><i class="bi bi-hdd me-2" style="color:var(--accent);"></i>Disk &amp; Disc Images</h2>
+      <p>
+        An image can hold a million files, nearly all irrelevant, so it is not unpacked when it arrives. Open the
+        <strong>Images</strong> tab, choose the image and browse it like a folder. Then either:
+      </p>
+      <ul>
+        <li><strong>Add standard Windows artefacts</strong>: copies out what an investigation usually wants (registry hives and their logs, event logs, prefetch, <code>$MFT</code>, the change journal, shortcuts and jump lists, browser profiles, scheduled tasks, Recycle Bin records, Defender's records, the WMI repository, Notepad state&hellip;) in one step, or</li>
+        <li>tick files and folders yourself and press <strong>Add selected to timeline</strong>.</li>
+      </ul>
+      <p>
+        Whatever is copied out is hashed, stored and read like any other evidence, listed under its image. A file's
+        <code>Zone.Identifier</code> stream comes with it.
+      </p>
+      <p>
+        <strong>What opens:</strong> ISO 9660 (with Joliet) and UDF discs; NTFS, FAT12/16/32, exFAT and ext2/3/4
+        volumes; raw disks partitioned with MBR or GPT; and any of these inside an EnCase or FTK Imager image
+        (<code>.E01</code>, <code>.E02</code>&hellip;), a VHD or VHDX (fixed, dynamic or differencing) or a single-file VMDK.
+      </p>
+      <ul>
+        <li><strong>E01:</strong> add every segment, in any order; they are matched by an identifier inside them. Every block is checked against its checksum and the content hash compared with the one the imaging tool stored: the first segment's notes say <em>verified</em> or <em>NOT VERIFIED</em> with both hashes.</li>
+        <li><strong>Volume shadow copies</strong> appear as folders at the root of an NTFS volume (<code>&lt;shadow copy 1&gt;</code>&hellip;), oldest first. Browse one and add files from it; their origin names the copy, so an older hive sits beside the current one.</li>
+        <li><strong>FAT, exFAT and ext volumes</strong> go on the timeline as soon as the image is added, deleted entries included and marked. On ext, names of deleted files recovered from directory slack get their inode's times while the inode is unused.</li>
+        <li><strong>Differencing disks</strong> need their parent: add it too, and it is found by the identifier the two share.</li>
+      </ul>
+
+      <!-- ── Connections ── -->
+      <h2 id="connections"><i class="bi bi-diagram-2 me-2" style="color:var(--accent);"></i>Connections</h2>
+      <p>
+        The <strong>Connections</strong> tab shows how the hosts of a case connected to each other, by putting together
+        what each recorded of the same connection: the client's Remote Desktop log on one side and the server's logon on
+        the other, a <code>net use</code> on one and share access on the other, PsExec on one and a service installed on
+        the other. It adds nothing to the case.
+      </p>
+      <img class="shot" src="Images/atropos/connections-graph.png" alt="The Connections graph: three hosts, an outside address and two outside computers, with arrows for Remote Desktop, file shares, programs started remotely, a USB device and a file">
+      <p class="shot-cap">The demo case's connections. Solid arrows are seen at both ends; dotted ones at one end only, or with no time.</p>
+      <h3>How ends are paired</h3>
+      <ul>
+        <li>Each host's events within two minutes of each other form one end. Two ends pair when each names the other (by the names and addresses stated for each host, or an address learned from a logon record that gives both a workstation and its address), within ten minutes once each host's <strong>clock difference</strong> is taken off.</li>
+        <li><strong>Strong:</strong> within a minute and the same account at both ends. <strong>Possible:</strong> further apart, or different accounts (other credentials can be typed at a prompt). The reasons say which.</li>
+        <li>A connection seen at <strong>one end only</strong> is listed too, with what that may mean: the other computer is not in the case, its logs are missing, the connection failed. Remote programs are often seen at the target only, because few computers log the commands they run.</li>
+        <li>The user's registry lists (Remote Desktop servers, MountPoints2) have only a key's last-write time, so they never pair by time: they add to the reasons of matching connections, or stand alone marked <em>no time</em>.</li>
+      </ul>
+      <h3>What is read</h3>
+      <div class="v-wrap"><table class="v-table"><thead><tr><th>Kind</th><th>On the computer connecting</th><th>On the computer connected to</th></tr></thead><tbody>
+<tr><td class="k"><strong>Remote Desktop</strong></td><td>RDPClient 1024 and 1102; Security 4648 to <code>TERMSRV/</code>; Sysmon 3 to port 3389; the user's <code>Terminal Server Client</code> server and recent lists (no time)</td><td>Security 4624 type 10 or 12 and 4778; RemoteConnectionManager 1149; LocalSessionManager 21, 22, 25; RdpCoreTS 131; Sysmon 3 on port 3389</td></tr>
+<tr><td class="k"><strong>File share</strong></td><td>A command naming <code>\\computer</code> (<code>net use</code>, a copy, a program run from a share), from Security 4688 with command lines or Sysmon 1; Security 4648 to <code>cifs/</code>; a jump list entry for a file on <code>\\computer\share</code>; the user's <code>MountPoints2</code> (no time)</td><td>Security 5140 and 5145 (needs file share auditing), leaving out <code>SYSVOL</code>, <code>NETLOGON</code> and computer accounts</td></tr>
+<tr><td class="k"><strong>Started remotely</strong></td><td>PsExec, PAExec, RemCom, <code>sc</code>, <code>at</code> or <code>schtasks</code> run against <code>\\computer</code>; <code>wmic /node:</code>, <code>winrs -r:</code>, <code>schtasks /s</code>; PowerShell's <code>Invoke-Command</code>, <code>Enter-PSSession</code>, <code>New-PSSession</code> and WMI or CIM commands with <code>-ComputerName</code>; WinRM 6; PowerShell's <code>GetTypeFromProgID</code> or <code>GetTypeFromCLSID</code> with a computer (DCOM); Sysmon 3 to 5985 or 5986; Security 4648 to <code>RPCSS/</code>, <code>WSMAN/</code>, or <code>HTTP/</code> from PowerShell</td><td>The <code>svcctl</code> and <code>atsvc</code> pipes and pipes named as PsExec names them (5145), a program written to <code>ADMIN$</code>, a service installed (System 7045, Security 4697), a scheduled task made or changed under a person's account (Security 4698, 4702), WinRM 91, <code>PSEXESVC.exe</code>, <code>wsmprovhost.exe</code> and <code>winrshost.exe</code> starting and what the last two start, and programs WMI starts under a person's account (Security 4688 or Sysmon 1); DCOM: MMC, <code>mshta</code> or Office started with <code>-Embedding</code> under a person's account and what they start, connections they or <code>explorer.exe</code> accept (Sysmon 3), and remote launches refused (System 10016); Sysmon 3 on 5985 or 5986</td></tr>
+</tbody></table></div>
+      <p>
+        Network logons (4624 type 3) support a connection but are not shown alone: a domain controller has thousands.
+        A Remote Desktop session's length comes from its logoff or disconnection, tied by logon id or session number.
+      </p>
+      <h3>The views</h3>
+      <ul>
+        <li><strong>Graph:</strong> hosts as large circles, other computers and addresses as small ones, an arrow per direction and kind. Click a host to open it into the accounts it was used with and the USB devices it recorded. A USB device seen on two hosts (by serial), or a file with the same hash on two (Sysmon, Amcache, a download, a Defender detection, or the same file collected from both), links them.</li>
+        <li><strong>Lanes:</strong> one lane per computer, time across, an arrow from lane to lane for each connection and a bar for each Remote Desktop session. The view for following a path from host to host.</li>
+        <li><strong>Period:</strong> type a start and end, or drag across the lanes, to narrow both views and the list.</li>
+        <li>Every connection lists its reasons and opens both ends' events on the timeline. In the other direction, an event that is part of a connection offers <strong>Show its connections</strong> in its panel.</li>
+      </ul>
+      <img class="shot" src="Images/atropos/connections-lanes.png" alt="The Connections lanes: one lane per computer from 09:00 to 12:30, arrows between lanes, bars for Remote Desktop sessions, and the list of connections with their reasons">
+      <p class="shot-cap">The lanes: the path from WS-ICARUS to SRV-DELPHI to DC-OLYMPUS through the morning, with each session's length and the reasons for each pairing below.</p>
+      <div class="callout">Add each host's Security, System, Terminal Services and WinRM logs (and Sysmon's if it ran), and its users' <code>NTUSER.DAT</code> and jump lists, under that host. State each host's addresses and clock difference on the Details tab: they decide what pairs.</div>
+
+      <!-- ── Analysis ── -->
+      <h2 id="analysis"><i class="bi bi-exclamation-diamond me-2" style="color:var(--accent);"></i>Analysis</h2>
+      <p>
+        Two sets of checks that no single artefact can make. Neither adds events, each run is recorded in the audit log,
+        and every finding opens the events behind it. A finding is a place to look, not a conclusion: each kind says why
+        it matters and what innocent thing looks the same.
+      </p>
+      <img class="shot" src="Images/atropos/analysis.png" alt="The Analysis tab: findings grouped by kind, each with its reason, a caution, the sources that show it, first and last times, and a link to its events">
+      <p class="shot-cap">Things out of place in the demo case: a Defender detection, encoded and hidden PowerShell, an LSASS dump, PowerShell running code in memory, and more.</p>
+      <h3>Things out of place</h3>
+      <div class="v-wrap"><table class="v-table"><thead><tr><th>Finding</th><th>What is looked for</th></tr></thead><tbody>
+<tr><td class="k"><strong>Windows program name in the wrong folder</strong></td><td><code>svchost.exe</code>, <code>lsass.exe</code> and the like outside the folders Windows keeps them in</td></tr>
+<tr><td class="k"><strong>Name one character away from a Windows program</strong></td><td><code>scvhost.exe</code>, <code>svch0st.exe</code>, <code>lsasss.exe</code></td></tr>
+<tr><td class="k"><strong>Name made to look like another type of file</strong></td><td><code>invoice.pdf.exe</code>, a right-to-left override character, a run of spaces before the extension</td></tr>
+<tr><td class="k"><strong>Event log cleared</strong></td><td>Security 1102, System 104</td></tr>
+<tr><td class="k"><strong>Antivirus detection or protection switched off</strong></td><td>Microsoft Defender detections, from the event log, from its detection history and from its own log, and its protection or settings being changed</td></tr>
+<tr><td class="k"><strong>Command of a kind attackers use</strong></td><td>Encoded or hidden PowerShell, download-and-run in memory, <code>certutil</code> and <code>bitsadmin</code> downloads, <code>mshta</code>, <code>regsvr32</code> and <code>rundll32</code> running script, LSASS dumped, shadow copies deleted, logs cleared, SAM or NTDS copied, Defender or the firewall switched off, accounts added</td></tr>
+<tr><td class="k"><strong>Starts automatically from an unusual folder</strong></td><td>A service, scheduled task or start-up entry that runs a program from a temporary, public or download folder</td></tr>
+<tr><td class="k"><strong>Program run from a folder programs do not belong in</strong></td><td><code>Users\Public</code>, the top of <code>ProgramData</code> or <code>AppData</code>, the Recycle Bin, <code>PerfLogs</code>, <code>Windows\Fonts</code>, <code>Windows\Tasks</code>, <code>Windows\debug</code> and similar</td></tr>
+<tr><td class="k"><strong>Program run from a temporary folder</strong></td><td><code>AppData\Local\Temp</code>, <code>Windows\Temp</code>, <code>\Temp</code></td></tr>
+<tr><td class="k"><strong>Tool often used by intruders</strong></td><td>PsExec, Mimikatz, ProcDump, rclone, ngrok, plink, AdFind, SharpHound and others, by name</td></tr>
+<tr><td class="k"><strong>Program file in a folder programs do not belong in</strong></td><td>The same staging folders, for files the file system shows but nothing shows running</td></tr>
+<tr><td class="k"><strong>Command of a kind attackers use, in a file's text</strong></td><td>The same command patterns, looked for in the text of files that have no events: <code>ConsoleHost_history.txt</code>, transcripts, scripts, batch files and logs. The finding opens the file</td></tr>
+<tr><td class="k"><strong>Program that came from the internet, and ran</strong></td><td>A program whose <code>Zone.Identifier</code> in the file table says zone 3, and which prefetch, ShimCache or another artefact shows running</td></tr>
+<tr><td class="k"><strong>Download the browser judged dangerous</strong></td><td>A download with a safety verdict other than "not dangerous" in the browser's history</td></tr>
+<tr><td class="k"><strong>Browser extension loaded from a folder or the command line</strong></td><td>An extension the browser's own settings record as unpacked or given on the command line, not installed from the store or by policy</td></tr>
+<tr><td class="k"><strong>WMI event subscription that runs a command or a script</strong></td><td>A <code>CommandLineEventConsumer</code> or <code>ActiveScriptEventConsumer</code> in the WMI repository, and the binding that triggers it</td></tr>
+<tr><td class="k"><strong>Program run from Downloads or a browser cache</strong></td><td></td></tr>
+</tbody></table></div>
+      <p>
+        One file is one finding, however many artefacts show it. <strong>Tag these as anomalies</strong> (or
+        <code>atropos analyse --tag</code>) tags every event listed <code>anomaly</code>, plus a tag naming the kind, so
+        <code>tag:anomaly</code> finds them on the timeline. The rules are fixed lists of names, folders and command text:
+        installers, updaters and administrators trip several of them, and a renamed tool in an ordinary folder is not
+        found.
+      </p>
+      <h3>Contradictions about file times</h3>
+      <p>Different artefacts record the same file's times. Where they cannot all be true, the contradiction is listed:</p>
+      <div class="v-wrap"><table class="v-table"><thead><tr><th>Finding</th><th>What is compared</th><th>What it suggests</th></tr></thead><tbody>
+<tr><td class="k"><strong>Modified earlier than ShimCache recorded</strong></td><td>The file table's modification time against the one Windows stored in ShimCache</td><td>The modification time was set back after Windows saw the file</td></tr>
+<tr><td class="k"><strong>Built after its own creation and modification times</strong></td><td>The file table's times against the build time Amcache recorded</td><td>The file's times were set to before the program existed</td></tr>
+<tr><td class="k"><strong>Created earlier than an older copy of its own times</strong></td><td>The file table's creation time against a copy of it in the transaction log or in unused index space</td><td>Something set the creation time after the file arrived. Installers and archive tools do this too</td></tr>
+<tr><td class="k"><strong>Created earlier than the change journal recorded</strong></td><td>The file table's creation time against the journal's record of the file being created</td><td>The creation time is not when the file arrived. Often innocent: installers and archive tools do this</td></tr>
+</tbody></table></div>
+      <p>It needs the <code>$MFT</code> and at least one of the <code>SYSTEM</code> hive, <code>Amcache.hve</code>, <code>$UsnJrnl:$J</code> or <code>$LogFile</code> from the same machine. A file whose <code>$STANDARD_INFORMATION</code> times are earlier than its <code>$FILE_NAME</code> times is also flagged on its own event (<code>SI&lt;FN</code>), as in the demo's <code>upd.exe</code>.</p>
+
+      <!-- ── Reports ── -->
+      <h2 id="reports"><i class="bi bi-file-earmark-text me-2" style="color:var(--accent);"></i>Reports &amp; Exports</h2>
+      <p>
+        <strong>Case report&hellip;</strong> (top right) first verifies the case, then writes one document: the evidence
+        with its hashes, how each item was read and by which version, the case and host details, zone decisions, your
+        groups and notes, the verification result and the audit trail. HTML is self-contained, for reading and
+        printing; JSON is complete, for other tools.
+      </p>
+      <p><strong>Export</strong> (beside the search box) writes the events matching the current search, zoom and group:</p>
+      <div class="v-wrap">
+        <table class="v-table">
+          <thead><tr><th>Format</th><th>For</th></tr></thead>
+          <tbody>
+            <tr><td class="k"><strong>CSV</strong></td><td>A spreadsheet. Values a spreadsheet would run as a formula are made safe.</td></tr>
+            <tr><td class="k"><strong>JSON lines</strong></td><td>One event per line with every field: the fullest form.</td></tr>
+            <tr><td class="k"><strong>Timesketch JSONL</strong></td><td>Ready to upload to Timesketch.</td></tr>
+            <tr><td class="k"><strong>Bodyfile</strong></td><td>The Sleuth Kit's format, for <code>mactime</code>. File times only, cut to whole seconds as the format requires; other events are left out and counted.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Every export and report is recorded in the audit log with what was asked for.</p>
+
+      <!-- ── What it parses ── -->
+      <h2 id="parses"><i class="bi bi-file-earmark-binary me-2" style="color:var(--accent);"></i>What It Parses</h2>
+      <p>Files are identified by their content, never their name, so they can be added from wherever they were copied to. What goes on the timeline from each:</p>
+      <div class="v-wrap"><table class="v-table"><thead><tr><th>Artefact</th><th>What goes on the timeline</th></tr></thead><tbody>
+<tr><td class="k"><strong>Windows event logs</strong></td><td>Every record at its own time (<code>TimeCreated</code>, which a log saved from another log keeps even when the record headers are rewritten), with plain descriptions and categories for about 170 event IDs (logons and account changes, process creation, services, scheduled tasks, PowerShell, WMI, Remote Desktop in both directions, remote management, share access, log clearing and time changes, Defender, Sysmon, devices, application crashes). Older records still in a log's unused space, which the log no longer lists, are recovered and marked (<code>event-logged (recovered)</code>)</td></tr>
+<tr><td class="k"><strong>Registry: SYSTEM</strong></td><td>Every key's last-write time; ShimCache, with the executed flag Windows 10 and 11 record and older entries recovered from the unused end of the value; services; USB and other device first-install, last-connected and last-removed times; BAM and DAM last-run times per user; the last clean shutdown; the host name and time zone used for the rest of the submission; the computer's name in its domain and each interface's last address (static or DHCP), which connections from other hosts are matched on</td></tr>
+<tr><td class="k"><strong>Registry: SOFTWARE</strong></td><td>Every key's last-write time; autostart (Run) keys; the Winlogon key; scheduled tasks registered in TaskCache; the networks the machine has joined, each with its first and last connection (stored as local time, converted with the host's zone), type, gateway MAC address and DNS suffix</td></tr>
+<tr><td class="k"><strong>Registry: NTUSER.DAT</strong></td><td>Every key's last-write time; UserAssist program runs, with known-folder identifiers shown as the folder; autostart keys; shellbags; network shares and volumes the account used; Remote Desktop connections it made; paths typed into Explorer and commands typed into the Run dialog; first use of Sysinternals tools such as PsExec; recent documents, files chosen in Open and Save dialogs and the folder each program last used there, Explorer searches, paths typed into Explorer's address bar, the Start menu's programs Explorer cached (XP to 7) with each shortcut's own times, addresses typed into Internet Explorer, and Office recent files and folders. Most of these are most-recently-used lists with one time for the whole list, so only the newest entry is placed on the timeline and the rest are listed with it; Office and typed addresses carry a time each</td></tr>
+<tr><td class="k"><strong>Registry: UsrClass.dat</strong></td><td>Shellbags: folders the user opened, including ones since deleted, on removable drives, on network shares, inside archives, on phones and cameras (MTP), in OneDrive and SharePoint, and in search and library views, with the folder's own created, modified and accessed times</td></tr>
+<tr><td class="k"><strong>Deleted registry keys and values</strong></td><td>Keys recovered from the hive's unallocated space, with their values where they survive and their full path where their parents can still be traced, at the time each was last written before it was freed. Earlier copies of keys that still exist are shown as such. Values whose key is gone have no time and are indexed as text</td></tr>
+<tr><td class="k"><strong>Registry transaction logs</strong></td><td>Nothing of their own: applied to their hive before it is read, as Windows does when it loads a hive that was not fully written. A hive copied from a running system often has its last hour of changes only in its logs. Logs are matched to their hive by content, in any order and under any name, and a hive is parsed again when its logs arrive later. A hive whose logs are missing says so</td></tr>
+<tr><td class="k"><strong>Registry: SAM</strong></td><td>Each local account: when its name was created, last logon, password last set and last failed logon, with its RID, flags (disabled, password never expires), logon counts and any Microsoft account tied to it. Each local group and its members (local accounts by name, domain accounts by SID), dated by the group key's last write. Password hashes are not read</td></tr>
+<tr><td class="k"><strong>Registry: SECURITY</strong></td><td>The audit policy: which kinds of Security log event were being written (each subcategory none, success, failure or both), dated by its key's last write. The computer's own SID and name, and the domain (with its SID) or workgroup it belongs to, dated by its key's last write. Secrets and cached logons are not read</td></tr>
+<tr><td class="k"><strong>Amcache</strong></td><td>Programs and drivers recorded on the system, with path, publisher, version and SHA-1. Entries that hold only a file name and its SHA-1, which is most of them on recent Windows 11, are shown as such</td></tr>
+<tr><td class="k"><strong>SRUM</strong></td><td>Application resource usage, network bytes sent and received per application and user, network connections, application activity periods, push notifications per application, battery and power records, and the <code>vfuprov</code> table (whose meaning Windows does not document)</td></tr>
+<tr><td class="k"><strong>Prefetch</strong></td><td>Every recorded run time of a program (up to eight) and the files it loaded; the volumes it used, each with its serial number and creation time (when it was formatted), which names a removable drive a program ran from</td></tr>
+<tr><td class="k"><strong>Master file table</strong></td><td>Created, modified, accessed and record-changed times for every file (MACB), for each of its names where a file has several (hard links, short names), with flags where the two sets of times suggest timestamps were altered. Each file's alternate data streams are named with their sizes, and its <code>Zone.Identifier</code> (the "mark of the web") is read: the zone, the address the file came from and the page that led to it</td></tr>
+<tr><td class="k"><strong>Alternate data streams (above all <code>Zone.Identifier</code>)</strong></td><td>From a file table as above; from an image, where the Images tab lists each stream beside its file; and from a live NTFS folder, where <code>atropos ingest</code> takes in every stream as an item under its file. A <code>Zone.Identifier</code> on its own gives the zone, source address and referring page as facts and searchable text: the stream records no time. Files dropped on the page arrive without their streams, because a browser never sees them</td></tr>
+<tr><td class="k"><strong>NTFS change journal</strong></td><td>Every create, delete, rename and change, with the reasons Windows recorded</td></tr>
+<tr><td class="k"><strong>NTFS transaction log</strong></td><td>Names being added to and removed from directories, and file records being created, each with the file's times as they were then. Shows renames and deletions, and names of files that are gone. The log has no clock: events sit at the file's own times, and each carries its sequence number to give the order</td></tr>
+<tr><td class="k"><strong>Directory indexes</strong></td><td>Names and times recovered from unused space in the index: files deleted, renamed or moved away, and earlier times of files still there</td></tr>
+<tr><td class="k"><strong>Shortcuts</strong></td><td>The target's path, size and times, its arguments and working directory, its file-table entry (which joins it to the <code>$MFT</code>), the volume serial number, the machine it was on and the tracking identifiers, which show whether the target was moved since. A shortcut with no times (as a program may write one) gives no event, but what it points at and runs is kept as searchable text</td></tr>
+<tr><td class="k"><strong>Jump lists</strong></td><td>Files and folders opened per application (named, where its identifier is known), with when each was last opened</td></tr>
+<tr><td class="k"><strong>Recycle Bin</strong></td><td>Original path, size and deletion time</td></tr>
+<tr><td class="k"><strong>Microsoft Defender detection history</strong></td><td>One record per detection: when it was detected and when it was dealt with, the threat's name, severity, category and status, every file, command line or registry key involved with its hashes, the user, the process, and what detected it. Kept long after the event log has rolled over</td></tr>
+<tr><td class="k"><strong>Microsoft Defender log (MPLog)</strong></td><td>Every timed line, in UTC. Detections and the action taken, command lines Defender reported, blocked files, exclusion lines, what each running process cost in scanning, and the programs named in behaviour-monitoring telemetry with the time their process was created, are each given a type of their own</td></tr>
+<tr><td class="k"><strong>Scheduled tasks</strong></td><td>Registration time, author, the command run and its triggers</td></tr>
+<tr><td class="k"><strong>PowerShell transcripts</strong></td><td>When each session started and ended, who ran it and with what; each command that carries its own time (invocation headers on). Commands without one are searchable text. Times are local and converted with the host's zone</td></tr>
+<tr><td class="k"><strong>Windows Notepad (Windows 11 tab state)</strong></td><td>The text of every open tab, including tabs never saved and typing not yet saved, made searchable; the path of each open file; the order of the tabs. Notepad records a time only for a file with unsaved changes, so most tabs are facts and searchable text rather than timeline events</td></tr>
+<tr><td class="k"><strong>Notepad++</strong></td><td>Each open file with its last-modified time as Notepad++ recorded it; when Notepad++ first kept a copy of unsaved text (from the backup's name, local time); recent files, search and replace terms and searched folders as facts, since Notepad++ keeps no times for them</td></tr>
+<tr><td class="k"><strong>Browser history (Chromium <code>History</code>, Firefox <code>places.sqlite</code>)</strong></td><td>Chrome, Edge, Brave and other Chromium browsers: every visit with how it came about (typed, link, reload, redirect) shown in the Meaning column, visits synced from another device as their own source (<code>browser-synced</code>), redirect hops, frames and start-up pages apart from pages someone opened (<code>browser-automatic</code>), the site of each address (<code>domain:</code>), the profile's owner where the folder path names one (marked inferred), the page it came from, what was searched for, how long it was open, the server's response code, and <strong>whether sync brought it from another device</strong>; the last visit of addresses whose visit records have expired; downloads with every address in the redirect chain, the referring page, file type, state, the browser's safety verdict, why it was interrupted and when it was last opened from the browser. Firefox: visits with their type and referring page, and downloads. Any of these databases copied from a running browser can be added with its <code>-wal</code> file: the log is paired with its database by its pages, not its name, applied to a working copy, and its transactions read with the rest</td></tr>
+<tr><td class="k"><strong>The rest of a browser profile (cookies, form data, logins, bookmarks, sessions, extensions)</strong></td><td>Cookies (site, name and times; <strong>never the value</strong>); what was typed into forms; saved logins (site, account name and times; <strong>never the password</strong>); what was typed in the address bar and what was chosen; pages dated by their icon, which outlives a cleared history; bookmarks; installed extensions with where each came from; the tabs Firefox had open or had closed. Lists that carry no time (most-visited pages, address-bar predictions) are indexed as text. Session files: every navigation in the open tabs with its time, referrer and response code, when each tab was last active, when tabs and windows were closed, and the recently closed tabs with their history (files encrypted by newer browsers are recognised and said to be unreadable)</td></tr>
+<tr><td class="k"><strong>Windows Search index (<code>Windows.db</code>, <code>Windows.edb</code>)</strong></td><td>Every indexed item: files and folders with the modified, accessed and created times the indexer recorded and when it indexed them (the index can outlive the file), web addresses from browser history and shortcuts, and Windows 10 activity history (which program had which file open, from when to when, with the file's NTFS volume and object identifiers). Every property is kept with the item. Compared value by value with SIDR on its public samples</td></tr>
+<tr><td class="k"><strong>Thumbnail caches</strong></td><td>Browsed on the Images tab as a folder of thumbnails (JPEG, PNG, BMP), each named by its identifier, to view and copy out; they often outlive the pictures. The cache records no times. The identifier is the file's ThumbnailCacheId, which Windows Search events carry as <code>thumbnail_cache_id</code>, so searching for one finds the other</td></tr>
+<tr><td class="k"><strong>OneDrive (<code>SyncEngineDatabase.db</code>, <code>SafeDelete.db</code>)</strong></td><td>Every synced file with its full local path and the times OneDrive recorded (modified, accessed, created, changed in the cloud, picture taken), whether it was deleted locally or in the cloud, and its hash; each download of an online-only file because something opened it, with how many times; the client's operation history. From SafeDelete: files deleted in the OneDrive folder, with <strong>the program that deleted them</strong>. Add the <code>-wal</code> files too: OneDrive keeps its newest changes there. The client's logs (<code>logs\&lt;folder&gt;\*.odl</code>, <code>.odlgz</code>) put each record on the timeline with the code that wrote it and its parameters, file names among them; their encrypted strings are decrypted when the folder's <code>general.keystore</code> is in the case (paired with the log by which key decrypts it), and the key itself is never shown</td></tr>
+<tr><td class="k"><strong>WMI repository</strong></td><td>Event subscriptions, the WMI form of persistence: each event filter, consumer and binding found by searching the repository, with the command or script a consumer runs. The time is read from the record and its meaning is inferred; the event says so. Each record's values are named (<code>Name</code>, <code>Query</code>, <code>CommandLineTemplate</code>, <code>ScriptText</code> and so on) from the class definitions carved from the same file; where a definition is missing they are given in stored order</td></tr>
+<tr><td class="k"><strong>Text logs</strong></td><td>JSON, JSON lines, W3C extended (IIS), web server access logs, lines starting with an ISO-8601 time, and classic syslog</td></tr>
+<tr><td class="k"><strong>Programs (<code>.exe</code>, <code>.dll</code>)</strong></td><td>The link time from the file's header</td></tr>
+<tr><td class="k"><strong>Archives (<code>.zip</code>, <code>.tar</code>, <code>.gz</code>)</strong></td><td>Unpacked, within limits, and each member treated as evidence in its own right</td></tr>
+<tr><td class="k"><strong>Disc and disk images</strong></td><td>ISO 9660 (with Joliet), UDF, NTFS, FAT12/16/32, exFAT and ext2/3/4 volumes, raw disks with MBR or GPT partitions, and any of these inside an E01, VHD, VHDX or single-file VMDK. Browsed on the Images tab; chosen files, folders or the standard Windows artefacts are copied out as evidence and parsed. An E01 image is read through all its segment files, which are matched by the identifier inside them, not by name; every chunk is checked, and the whole of the media is hashed and compared with the hash stored when the image was made. A volume's shadow copies are read through: each appears as a folder <code>&lt;shadow copy N&gt;</code> at the volume's root holding the whole volume as it was when the copy was made, to browse and copy files out of like the current one. FAT and exFAT volumes (USB sticks, memory cards) go on the timeline when the image is added: every directory entry, deleted ones included, with the volume serial; a deleted entry's lost first character is recovered from its long name's checksum where that survived. FAT times are local and zoneless and are converted with the host's zone, which the event records; exFAT times carry their UTC offset. ext2/3/4 volumes likewise: every name with its inode's modified, accessed, changed and created times (UTC, to the nanosecond), and deleted names recovered from directory slack, with the deletion time while the inode is still free</td></tr>
+<tr><td class="k"><strong>Anything else</strong></td><td>Hashed, identified where possible, and its text indexed for search, so it stays findable</td></tr>
+</tbody></table></div>
+
+      <!-- ── Time zones ── -->
+      <h2 id="timezones"><i class="bi bi-globe2 me-2" style="color:var(--accent);"></i>Time Zones</h2>
+      <p>Everything on the timeline is UTC. Many artefacts store UTC already; others store local time with no zone, and those have to be converted. The TZ dot on each row says how:</p>
+      <div class="v-wrap">
+        <table class="v-table">
+          <thead><tr><th>Zone from</th><th>Means</th></tr></thead>
+          <tbody>
+            <tr><td class="k"><code>native-utc</code></td><td>The format stores UTC. Nothing to decide.</td></tr>
+            <tr><td class="k"><code>explicit-offset</code></td><td>The value carried its own offset.</td></tr>
+            <tr><td class="k"><code>host-registry</code></td><td>Local time, converted with the zone from the computer's own <code>SYSTEM</code> hive in the same submission. This is why the hive belongs with the rest.</td></tr>
+            <tr><td class="k"><code>examiner-set</code></td><td>Local time, converted with a zone you stated: for the host on the Details tab, or with <code>--local-zone</code>. Your statement is in the audit log.</td></tr>
+            <tr><td class="k"><code>assumed</code></td><td>No zone could be established, so the time was taken as UTC. It may be out by the computer's offset. These rows are orange; <code>tz:assumed</code> finds them all.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>A local time in the hour repeated or skipped when the clocks change cannot be converted with certainty; such an event carries a caveat. FAT stores local time without saying which zone, to two seconds; exFAT usually records its zone.</p>
+
+      <!-- ── Caveats ── -->
+      <h2 id="caveats"><i class="bi bi-lightbulb me-2" style="color:var(--accent);"></i>Reading the Results</h2>
+      <p>An event is evidence of what its artefact recorded, and no more. Points that catch people out:</p>
+      <ul>
+        <li><strong>ShimCache's time is the file's modified time</strong>, not when it ran, and on Windows 10 and 11 an entry does not prove execution. Amcache likewise records that Windows saw a file.</li>
+        <li><strong>A registry key's last-write time</strong> says the key changed then, not which value or by whom. Lists such as RecentDocs and Open/Save dialogs date only their newest entry, by the key.</li>
+        <li><strong>A deleted registry key</strong> is shown at the time it was last written, which is before it was deleted. Search <code>type:"registry-key-deleted (last written)"</code>.</li>
+        <li><strong>Old event records</strong> still in a log's unused space are recovered at their own times, marked <em>Recovered record</em>. A log saved from another often holds hundreds of the original's. A record whose template was overwritten cannot be decoded; the notes count them.</li>
+        <li><strong>Synced browser history</strong> (<code>browser-synced</code>) came from another device on the same account and is not evidence this computer was used.</li>
+        <li><strong>Cookie values and saved passwords are never read.</strong> Atropos records that a cookie or login exists, for which site, and when.</li>
+        <li><strong>The user of a browser profile</strong> is inferred from the folder it was copied from (<code>Users\&lt;name&gt;\AppData\&hellip;</code>), and marked as inferred.</li>
+        <li><strong>Windows Search and OneDrive</strong> record files as they last saw them, including files since deleted or moved.</li>
+        <li><strong>A shortcut with no times</strong> (installers and scripts often write them so) is not on the timeline, but its target and arguments are searchable and checked for attackers' commands.</li>
+        <li><strong>The Security log rolls over</strong> quickly on busy machines, so absence proves little; and check the audit policy before reading meaning into a missing event.</li>
+        <li><strong>A clock difference</strong> stated for a host corrects the pairing of connections, not the times shown on the timeline, which stay as the artefact recorded them.</li>
+      </ul>
+
+      <!-- ── CLI ── -->
+      <h2 id="cli"><i class="bi bi-terminal me-2" style="color:var(--accent);"></i>Command Line</h2>
+      <p>Everything the page does to a case can also be done without it. Run <code>atropos</code> with no arguments for the full list.</p>
+      <div class="v-wrap">
+        <table class="v-table">
+          <thead><tr><th>Command</th><th>Does</th></tr></thead>
+          <tbody>
+            <tr><td class="k"><code>atropos serve --case DIR [--listen 127.0.0.1:8484]</code></td><td>The web interface. Prints the address to open, with its token. Loopback addresses only.</td></tr>
+            <tr><td class="k"><code>atropos ingest --case DIR [--host NAME [--detail KEY=VALUE]... | --not-from-host TEXT] PATH...</code></td><td>Add files or folders. On Windows, also each file's alternate data streams. <code>--detail</code> describes the host first (<code>time_zone</code>, <code>clock_offset</code>, <code>ip_addresses</code>, <code>other_names</code> and the Details tab's other fields).</td></tr>
+            <tr><td class="k"><code>atropos analyse --case DIR [--check all|anomalies|timestamps|connections] [--tag] [--format text|json]</code></td><td>The checks and the connections between hosts. <code>--tag</code> tags what the anomaly checks find.</td></tr>
+            <tr><td class="k"><code>atropos export --case DIR --format csv|jsonl|timesketch|bodyfile [--query TEXT] [--group NAME] -o FILE</code></td><td>Export a search or a group.</td></tr>
+            <tr><td class="k"><code>atropos report --case DIR --format html|json -o FILE</code></td><td>The case report.</td></tr>
+            <tr><td class="k"><code>atropos verify --case DIR</code></td><td>The integrity check.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Options for any command:</p>
+      <ul>
+        <li><code>--examiner NAME</code>: recorded in the audit log (your login name otherwise).</li>
+        <li><code>--local-zone ZONE</code>: an IANA zone (<code>Europe/London</code>) for local times the evidence does not place.</li>
+        <li><code>--parse-timeout D</code> (default 30m), <code>--max-unpack-gb N</code> (default 64): limits for serve and ingest.</li>
+      </ul>
+      <p>A typical scripted triage:</p>
+      <pre>atropos ingest  --case case1 --examiner jsmith --host WS-042 --detail time_zone=Europe/London E:\triage\WS-042
+atropos ingest  --case case1 --examiner jsmith --host DC1 --detail time_zone=Europe/London E:\triage\DC1
+atropos analyse --case case1 --tag
+atropos export  --case case1 --format csv --query "tag:anomaly" -o anomalies.csv
+atropos export  --case case1 --format timesketch -o case1.jsonl
+atropos report  --case case1 --format html -o case1-report.html</pre>
+
+      <!-- ── Integrity ── -->
+      <h2 id="integrity"><i class="bi bi-lock me-2" style="color:var(--accent);"></i>Integrity &amp; the Audit Log</h2>
+      <p>
+        Nothing in a case is ever changed or deleted. Evidence is stored once under its hash. Events belong to the parse
+        run that made them, and each run is sealed with a digest of its events. The <strong>Audit log</strong> tab lists
+        everything that has happened, each entry carrying the hash of the one before, so an entry cannot be altered or
+        removed from the middle without it showing.
+      </p>
+      <p>
+        <strong>Verify integrity</strong> (or <code>atropos verify</code>) re-hashes every stored file, recomputes every
+        run's digest from the events as they are now, compares the runs with what the audit log recorded when each was
+        sealed, and walks the audit chain. It ends with the hash of the newest audit entry: <strong>write that down
+        outside the case</strong>. It is what later proves nothing was removed from the end of the log.
+      </p>
+      <p>A case folder holds <code>evidence/</code> (the vault), <code>work/</code> (working copies, never evidence), <code>case.db</code> and <code>case.lock</code>.</p>
+
+      <!-- ── Security ── -->
+      <h2 id="security"><i class="bi bi-shield-lock me-2" style="color:var(--accent);"></i>Security Model</h2>
+      <ul>
+        <li><strong>Local only.</strong> The interface listens on loopback addresses and refuses anything else. Every request needs the session token. To use it from another machine, tunnel to it: <code>ssh -L 8484:127.0.0.1:8484 host</code>.</li>
+        <li><strong>One examiner per server.</strong> Whoever holds the token is the examiner named at start-up. Atropos is not a multi-user, network-facing service.</li>
+        <li><strong>Evidence never runs in your browser.</strong> The interface never builds markup from evidence, a strict content security policy blocks inline script, addresses are shown as text and never opened, and only recognised picture formats are displayed.</li>
+        <li><strong>Evidence cannot take the tool down.</strong> Each file is parsed in a worker process with a time limit; archives stop unpacking at a size limit; damaged structures are bounded before they are decoded.</li>
+        <li><strong>Exports are defused.</strong> CSV values that would run as spreadsheet formulas are made safe.</li>
+        <li><strong>Nothing is sent anywhere.</strong> No telemetry, no lookups, no reputation services.</li>
+      </ul>
+
+      <!-- ── Verified ── -->
+      <h2 id="verified"><i class="bi bi-check2-square me-2" style="color:var(--accent);"></i>How It Is Checked</h2>
+      <p>
+        An unverified forensic tool is not one. Besides its tests, Atropos's output is compared record by record with
+        established tools on the same input, and every difference is explained or fixed. The repository's
+        <a href="https://github.com/DanDreadless/atropos/blob/main/docs/COMPARISON.md" target="_blank">docs/COMPARISON.md</a>
+        records each comparison: the tool and version, the input and its hash, counts on each side, every difference
+        and what it turned out to be.
+      </p>
+      <ul>
+        <li><strong>Eric Zimmerman's tools:</strong> EvtxECmd (278 public logs), PECmd (prefetch, including volumes), MFTECmd, AppCompatCacheParser, SBECmd, RBCmd, JLECmd, LECmd (shortcuts), SrumECmd, and RECmd's batch output for registry key times, UserAssist, BAM, recent-file lists and MountPoints2.</li>
+        <li><strong>Plaso</strong> over the public sample artefacts: every Plaso time either matches or is explained.</li>
+        <li><strong>The Sleuth Kit</strong> on FAT, ext and NTFS volumes; <strong>python-evtx</strong> on recovered event records; <strong>libvshadow</strong>, <strong>Dissect</strong>, <strong>regipy</strong> and Windows itself for transaction-log recovery.</li>
+      </ul>
+      <p>Comparisons have found real bugs in Atropos, which were fixed with a test each, and occasionally in the other tool. What has not been compared yet is listed too.</p>
+
+      <!-- ── Limits ── -->
+      <h2 id="limits"><i class="bi bi-sign-stop me-2" style="color:var(--accent);"></i>Limits</h2>
+      <ul>
+        <li><strong>Memory images are out of scope.</strong> Use Volatility, and add what it produces as a log if you want it on the timeline.</li>
+        <li><strong>Not opened yet:</strong> LVM, XFS, Btrfs and Mac file systems, the ext journal, VMDK disks made of several files, BitLocker volumes (named, not opened), 7z archives, and xz-compressed files.</li>
+        <li><strong>Pre-release:</strong> real data has come from one Windows 11 installation and public samples. Expect formats and corners it has not met.</li>
+        <li><strong>Scale:</strong> one million events ingest in under a minute and search in milliseconds; a case of millions loads rows as you scroll, so zoom on the chart rather than scrolling the whole of it.</li>
+      </ul>
+
+      <!-- ── Developing ── -->
+      <h2 id="developing"><i class="bi bi-code-slash me-2" style="color:var(--accent);"></i>Developing</h2>
+      <pre>bash scripts/fetch-testdata.sh                  # public sample artefacts into testdata/ (not committed)
+go vet ./... &amp;&amp; go test ./... -timeout 300s
+bash scripts/uicheck/run.sh                     # drives the interface in headless Edge or Chrome; needs Node
+bash scripts/build.sh                           # release binaries for Windows, Linux and macOS into dist/
+go run ./scripts/mkdemo -out DIR                # write the demo evidence again</pre>
+      <p>Tests that need the samples skip when <code>testdata/</code> is absent. <code>scripts/compare/</code> holds the comparison scripts.</p>
+
+      <!-- ── License ── -->
+      <h2 id="license"><i class="bi bi-file-earmark-text me-2" style="color:var(--accent);"></i>License</h2>
+      <p>Atropos is released under the <strong>Apache License 2.0</strong>. Third-party licences are listed in the repository's <code>THIRD_PARTY_NOTICES.md</code>.</p>
+
+    </main>
+  </div>
+</div>
+
+<!-- ── Footer ────────────────────────────────────────────────────────────── -->
+<footer>
+  <div class="container">
+    <div class="f-links">
+      <a href="index.html">Home</a>
+      <a href="minos.html">Minos Docs</a>
+      <a href="carapace.html">Carapace Docs</a>
+      <a href="vault1337.html">Vault1337 Docs</a>
+      <a href="insight.html">Insight Docs</a>
+      <a href="cyberdeck.html">Cyberdeck Docs</a>
+      <a href="atropos.html">Atropos Docs</a>
+      <a href="https://github.com/DanDreadless/atropos" target="_blank">Atropos GitHub</a>
+      <a href="https://x.com/DanDreadless" target="_blank">@DanDreadless</a>
+    </div>
+    <p>DanDreadless &mdash; Security Tools &mdash; &copy; <span id="yr"></span></p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  document.getElementById('yr').textContent = new Date().getFullYear();
+  // Highlight active sidebar link on scroll
+  const links = [...document.querySelectorAll('.d-nav a')];
+  const map = links.map(a => ({ a, sec: document.querySelector(a.getAttribute('href')) })).filter(x => x.sec);
+  const spy = () => {
+    const y = window.scrollY + 90;
+    let cur = map[0];
+    for (const m of map) if (m.sec.offsetTop <= y) cur = m;
+    links.forEach(a => a.classList.remove('active'));
+    if (cur) cur.a.classList.add('active');
+  };
+  window.addEventListener('scroll', spy, { passive: true });
+  spy();
+</script>
+</body>
+</html>

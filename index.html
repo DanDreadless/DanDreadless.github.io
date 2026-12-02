@@ -32,6 +32,7 @@
         <li class="nav-item"><a class="nav-link" href="vault1337.html">Vault1337</a></li>
         <li class="nav-item"><a class="nav-link" href="insight.html">Insight</a></li>
         <li class="nav-item"><a class="nav-link" href="cyberdeck.html">Cyberdeck</a></li>
+        <li class="nav-item"><a class="nav-link" href="atropos.html">Atropos</a></li>
         <li class="nav-item">
           <a class="nav-link nav-gh" href="https://github.com/DanDreadless" target="_blank">
             <i class="bi bi-github me-1"></i>GitHub
@@ -53,6 +54,7 @@
       <a href="#vault1337" class="btn-v outline"><i class="bi bi-bug-fill me-1"></i>Vault1337</a>
       <a href="#insight" class="btn-v outline"><i class="bi bi-radar me-1"></i>Insight</a>
       <a href="#cyberdeck" class="btn-v outline"><i class="bi bi-terminal me-1"></i>Cyberdeck</a>
+      <a href="#atropos" class="btn-v outline"><i class="bi bi-clock-history me-1"></i>Atropos</a>
     </div>
     <div class="badge-row">
       <img src="https://img.shields.io/badge/Go-00ADD8?logo=go&logoColor=white" alt="Go">
@@ -233,7 +235,7 @@
 
 
       <!-- Cyberdeck -->
-      <div class="col-lg-6 offset-lg-3">
+      <div class="col-lg-6">
         <div class="f-card" style="padding: 2rem; height:100%;">
           <div style="display:flex; align-items:center; gap:.75rem; margin-bottom:1.2rem;">
             <div class="f-icon" style="width:2.8rem; height:2.8rem; font-size:1.2rem; flex-shrink:0;">
@@ -270,6 +272,44 @@
         </div>
       </div>
 
+
+      <!-- Atropos -->
+      <div class="col-lg-6">
+        <div class="f-card" style="padding: 2rem; height:100%;">
+          <div style="display:flex; align-items:center; gap:.75rem; margin-bottom:1.2rem;">
+            <div class="f-icon" style="width:2.8rem; height:2.8rem; font-size:1.2rem; flex-shrink:0;">
+              <i class="bi bi-clock-history"></i>
+            </div>
+            <div>
+              <h3 style="font-size:1.15rem; font-weight:700; margin:0;">Atropos</h3>
+              <p style="color:var(--muted); font-size:.8rem; margin:0;">A Forensic Timeline Tool &middot; Windows DFIR</p>
+            </div>
+          </div>
+          <p style="color:var(--muted); font-size:.875rem; margin-bottom:1.2rem;">
+            Drop in the artefacts of a case and Atropos keeps a hashed, untouched copy of each, works out what every
+            file is from its contents, and puts every dated thing it finds on one searchable UTC timeline. One binary,
+            a web interface on your own machine, nothing sent anywhere.
+          </p>
+          <ul style="color:var(--muted); font-size:.82rem; padding-left:1.2rem; margin-bottom:1.4rem;">
+            <li>Event logs, registry, prefetch, <code>$MFT</code>, browser profiles, shortcuts, Defender and disk images</li>
+            <li>Every event says what it is evidence of, and how its time zone was established</li>
+            <li>Remote Desktop, shares and remote execution paired between hosts, as a graph and as lanes</li>
+            <li>Checks for what is out of place, and file times that contradict each other</li>
+            <li>Write-once evidence, a hash-chained audit log, and a one-file case report</li>
+          </ul>
+          <div style="display:flex; gap:.6rem; flex-wrap:wrap;">
+            <a href="atropos.html" class="btn-v solid" style="font-size:.84rem; padding:.4rem 1rem;">
+              <i class="bi bi-book me-1"></i>Documentation
+            </a>
+            <a href="https://github.com/DanDreadless/atropos" target="_blank" class="btn-v outline" style="font-size:.84rem; padding:.4rem 1rem;">
+              <i class="bi bi-github me-1"></i>GitHub
+            </a>
+            <a href="atropos.html#demo" class="btn-v outline" style="font-size:.84rem; padding:.4rem 1rem;">
+              <i class="bi bi-play-circle me-1"></i>Try the Demo
+            </a>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -581,6 +621,76 @@
   </div>
 </section>
 
+<!-- ── Atropos detail ─────────────────────────────────────────────────────── -->
+<section class="section section-alt" id="atropos">
+  <div class="container">
+    <p class="s-sub mb-1">Atropos — A Forensic Timeline Tool</p>
+    <h2 class="s-head">Every Artefact. One Timeline.</h2>
+    <p style="color:var(--muted); font-size:.95rem; max-width:720px; margin:.5rem 0 1.5rem;">
+      The answers in a Windows investigation are scattered across dozens of artefacts, each with its own format and
+      its own idea of time. Atropos reads them, keeps the evidence untouched, and lines everything up in UTC, then
+      shows how the computers of a case connected and what looks out of place.
+    </p>
+    <div style="text-align:center; margin-bottom:1.5rem;">
+      <img src="Images/atropos/timeline.png" alt="The Atropos timeline of the demo case" style="max-width:100%; height:auto; border:1px solid var(--border); border-radius:8px;">
+    </div>
+    <div class="row g-4 mt-1">
+
+      <div class="col-sm-6 col-lg-4">
+        <div class="f-card">
+          <div class="f-icon"><i class="bi bi-file-earmark-binary"></i></div>
+          <h5>Reads What Matters</h5>
+          <p>Event logs, registry hives with their transaction logs, prefetch, the <code>$MFT</code> and journal, browsers, shortcuts, Defender, and files inside disk images.</p>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-4">
+        <div class="f-card">
+          <div class="f-icon"><i class="bi bi-search"></i></div>
+          <h5>Search That Answers Questions</h5>
+          <p>&ldquo;What ran?&rdquo; is one click on <em>execution</em>. Filters for host, source, meaning, time zone and site, and text inside every file.</p>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-4">
+        <div class="f-card">
+          <div class="f-icon"><i class="bi bi-diagram-2"></i></div>
+          <h5>Connections Between Hosts</h5>
+          <p>Both ends of each Remote Desktop session, share and remote program, paired after correcting each host's clock, drawn as a graph and in lanes.</p>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-4">
+        <div class="f-card">
+          <div class="f-icon"><i class="bi bi-exclamation-diamond"></i></div>
+          <h5>What Is Out of Place</h5>
+          <p>Programs in the wrong folder, look-alike names, encoded PowerShell, downloads that ran, cleared logs, and timestamps that contradict each other.</p>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-4">
+        <div class="f-card">
+          <div class="f-icon"><i class="bi bi-lock"></i></div>
+          <h5>Evidence Stays Evidence</h5>
+          <p>Write-once storage under each file's hash, append-only events and notes, a hash-chained audit log, and a verify command that proves it.</p>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-4">
+        <div class="f-card">
+          <div class="f-icon"><i class="bi bi-play-circle"></i></div>
+          <h5>A Demo to Explore</h5>
+          <p>A made-up three-computer intrusion ships with the source: build it in one command and see every view with something in it.</p>
+        </div>
+      </div>
+
+    </div>
+    <div class="mt-4" style="display:flex; gap:.6rem; flex-wrap:wrap;">
+      <a href="atropos.html" class="btn-v solid" style="font-size:.875rem; padding:.45rem 1.1rem;">
+        Full Documentation <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+      <a href="https://github.com/DanDreadless/atropos" target="_blank" class="btn-v outline" style="font-size:.875rem; padding:.45rem 1.1rem;">
+        <i class="bi bi-github me-1"></i>View on GitHub
+      </a>
+    </div>
+  </div>
+</section>
+
 <!-- ── How they work together ────────────────────────────────────────────── -->
 <section class="section" id="workflow">
   <div class="container">
@@ -731,6 +841,14 @@
               <i class="bi bi-github" style="color:var(--accent);"></i>
               Cyberdeck on GitHub
             </a>
+            <a href="atropos.html" style="display:flex; align-items:center; gap:.6rem; color:var(--muted); text-decoration:none; font-size:.875rem; padding:.5rem .75rem; border-radius:5px; border:1px solid var(--border); transition:border-color .15s, color .15s;" onmouseover="this.style.borderColor='var(--accent)'; this.style.color='var(--text)'" onmouseout="this.style.borderColor='var(--border)'; this.style.color='var(--muted)'">
+              <i class="bi bi-clock-history" style="color:var(--accent);"></i>
+              Atropos Documentation
+            </a>
+            <a href="https://github.com/DanDreadless/atropos" target="_blank" style="display:flex; align-items:center; gap:.6rem; color:var(--muted); text-decoration:none; font-size:.875rem; padding:.5rem .75rem; border-radius:5px; border:1px solid var(--border); transition:border-color .15s, color .15s;" onmouseover="this.style.borderColor='var(--accent)'; this.style.color='var(--text)'" onmouseout="this.style.borderColor='var(--border)'; this.style.color='var(--muted)'">
+              <i class="bi bi-github" style="color:var(--accent);"></i>
+              Atropos on GitHub
+            </a>
             <div style="display:flex; align-items:center; gap:.6rem; color:var(--muted); font-size:.8rem; padding:.4rem .75rem; margin-top:.1rem;">
               <i class="bi bi-lock-fill" style="color:var(--accent);"></i>
               Vault1337 &amp; Insight source repos are currently private
@@ -754,6 +872,7 @@
       <a href="vault1337.html">Vault1337 Docs</a>
       <a href="insight.html">Insight Docs</a>
       <a href="cyberdeck.html">Cyberdeck Docs</a>
+      <a href="atropos.html">Atropos Docs</a>
       <a href="https://insight.vault1337.com" target="_blank">Insight Live</a>
       <a href="https://github.com/DanDreadless/cyberdeck" target="_blank">Cyberdeck GitHub</a>
       <a href="https://x.com/DanDreadless" target="_blank">@DanDreadless</a>
