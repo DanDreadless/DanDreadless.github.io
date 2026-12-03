@@ -773,7 +773,7 @@ atropos report  --case case1 --format html -o case1-report.html</pre>
         <li><strong>Memory images are out of scope.</strong> Use Volatility, and add what it produces as a log if you want it on the timeline.</li>
         <li><strong>Not opened yet:</strong> LVM, XFS, Btrfs and Mac file systems, the ext journal, VMDK disks made of several files, BitLocker volumes (named, not opened), 7z archives, and xz-compressed files.</li>
         <li><strong>Pre-release:</strong> real data has come from one Windows 11 installation and public samples. Expect formats and corners it has not met.</li>
-        <li><strong>Scale:</strong> ten million events ingest in under seven minutes. The whole timeline and filters on a field (host, source, category) are counted in milliseconds at that size; a word that millions of events hold takes several seconds the first time it is searched for, and moments after that. Rows load as you scroll and the page keeps the nearest 20,000, so zoom on the chart rather than scrolling the whole of it.</li>
+        <li><strong>Scale:</strong> ten million events ingest in under seven minutes. The whole timeline and filters on a field (host, source, category) are counted in milliseconds at that size; a word that millions of events hold takes several seconds to count the first time it is searched for, and moments after that, while its first rows come at once. Rows load as you scroll and the page keeps the nearest 20,000, so zoom on the chart rather than scrolling the whole of it.</li>
       </ul>
 
       <!-- ── Developing ── -->
