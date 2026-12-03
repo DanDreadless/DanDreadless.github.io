@@ -501,7 +501,7 @@ go run . serve --case demo-case      # or ./atropos serve --case demo-case</pre>
       <p>
         <strong>What opens:</strong> ISO 9660 (with Joliet) and UDF discs; NTFS, FAT12/16/32, exFAT and ext2/3/4
         volumes; raw disks partitioned with MBR or GPT; and any of these inside an EnCase or FTK Imager image
-        (<code>.E01</code>, <code>.E02</code>&hellip;), a VHD or VHDX (fixed, dynamic or differencing) or a VMDK, whether one file or a descriptor with the extent files it names (add them all from the same folder: extents are matched to the descriptor by name, as nothing inside them says which disk they belong to, and then checked by size).
+        (<code>.E01</code>, <code>.E02</code>&hellip;), a VHD or VHDX (fixed, dynamic or differencing) or a VMDK, whether one file or a descriptor with the extent files it names (add them all from the same folder: extents are matched to the descriptor by name, as nothing inside them says which disk they belong to, and then checked by size). A VMDK snapshot is read through its parent disk, found by the identifier the two share, so add the parent's files as well.
       </p>
       <ul>
         <li><strong>E01:</strong> add every segment, in any order; they are matched by an identifier inside them. Every block is checked against its checksum and the content hash compared with the one the imaging tool stored: the first segment's notes say <em>verified</em> or <em>NOT VERIFIED</em> with both hashes.</li>
@@ -771,7 +771,7 @@ atropos report  --case case1 --format html -o case1-report.html</pre>
       <h2 id="limits"><i class="bi bi-sign-stop me-2" style="color:var(--accent);"></i>Limits</h2>
       <ul>
         <li><strong>Memory images are out of scope.</strong> Use Volatility, and add what it produces as a log if you want it on the timeline.</li>
-        <li><strong>Not opened yet:</strong> LVM, XFS, Btrfs and Mac file systems, the ext journal, differencing VMDK disks, BitLocker volumes (named, not opened), and 7z archives.</li>
+        <li><strong>Not opened yet:</strong> LVM, XFS, Btrfs and Mac file systems, the ext journal, BitLocker volumes (named, not opened), and 7z archives.</li>
         <li><strong>Pre-release:</strong> real data has come from one Windows 11 installation and public samples. Expect formats and corners it has not met.</li>
         <li><strong>Scale:</strong> ten million events ingest in under seven minutes. The whole timeline and filters on a field (host, source, category) are counted in milliseconds at that size; a word that millions of events hold takes several seconds to count the first time it is searched for, and moments after that, while its first rows come at once. Rows load as you scroll and the page keeps the nearest 20,000, so zoom on the chart rather than scrolling the whole of it.</li>
       </ul>
