@@ -501,7 +501,7 @@ go run . serve --case demo-case      # or ./atropos serve --case demo-case</pre>
       <p>
         <strong>What opens:</strong> ISO 9660 (with Joliet) and UDF discs; NTFS, FAT12/16/32, exFAT and ext2/3/4
         volumes; raw disks partitioned with MBR or GPT; and any of these inside an EnCase or FTK Imager image
-        (<code>.E01</code>, <code>.E02</code>&hellip;), a VHD or VHDX (fixed, dynamic or differencing) or a VMDK, whether one file or a descriptor with the extent files it names (add them all from the same folder: extents are matched to the descriptor by name, as nothing inside them says which disk they belong to, and then checked by size). A VMDK snapshot is read through its parent disk, found by the identifier the two share, so add the parent's files as well.
+        (<code>.E01</code>, <code>.E02</code>&hellip;), a VHD or VHDX (fixed, dynamic or differencing; a VHDX copied while its log still held changes is read with them applied, without altering the file) or a VMDK, whether one file or a descriptor with the extent files it names (add them all from the same folder: extents are matched to the descriptor by name, as nothing inside them says which disk they belong to, and then checked by size). A VMDK snapshot is read through its parent disk, found by the identifier the two share, so add the parent's files as well.
       </p>
       <ul>
         <li><strong>E01:</strong> add every segment, in any order; they are matched by an identifier inside them. Every block is checked against its checksum and the content hash compared with the one the imaging tool stored: the first segment's notes say <em>verified</em> or <em>NOT VERIFIED</em> with both hashes.</li>
