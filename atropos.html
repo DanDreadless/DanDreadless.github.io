@@ -69,7 +69,7 @@
       <img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="License: Apache 2.0">
       <img src="https://img.shields.io/badge/Go-1.26+-00ADD8?logo=go&logoColor=white" alt="Go 1.26+">
       <img src="https://img.shields.io/badge/Windows%20%7C%20Linux%20%7C%20macOS-555" alt="Windows, Linux, macOS">
-      <img src="https://img.shields.io/badge/status-pre--release-orange" alt="Status: pre-release">
+      <img src="https://img.shields.io/badge/status-preview%200.3.0-orange" alt="Status: preview, 0.3.0">
     </div>
   </div>
 </div>
@@ -142,7 +142,7 @@
         <li><strong>Checks no single artefact can make</strong>: programs where they should not be, commands attackers use, file times that contradict each other.</li>
         <li><strong>A case report</strong> in one HTML file, with hashes, versions, your notes and the verification result.</li>
       </ul>
-      <div class="callout"><strong>Open-source (Apache 2.0):</strong> source, issues and releases at <a href="https://github.com/DanDreadless/atropos" target="_blank">github.com/DanDreadless/atropos</a>. Atropos is <strong>pre-release</strong>: it is tested against public sample artefacts and a small amount of real data, and compared record by record with established tools (see <a href="#verified">How It Is Checked</a>), but it has not yet been used on casework. Check what matters against a second tool.</div>
+      <div class="callout"><strong>Open-source (Apache 2.0):</strong> source, issues and releases at <a href="https://github.com/DanDreadless/atropos" target="_blank">github.com/DanDreadless/atropos</a>. Atropos is a <strong>preview</strong> (0.3.0): it is tested against public sample artefacts, public disk images and a small amount of real data, and compared record by record with established tools (see <a href="#verified">How It Is Checked</a>), but it has not yet been used on casework. Check what matters against a second tool.</div>
 
       <!-- ── Principles ── -->
       <h2 id="principles"><i class="bi bi-shield-check me-2" style="color:var(--accent);"></i>How It Treats Evidence</h2>
@@ -157,7 +157,20 @@
 
       <!-- ── Install ── -->
       <h2 id="install"><i class="bi bi-download me-2" style="color:var(--accent);"></i>Install</h2>
-      <p>Atropos is written in Go and builds to one binary for Windows, Linux or macOS. With <a href="https://go.dev/dl/" target="_blank">Go 1.26 or later</a> installed:</p>
+      <p>
+        Download the archive for your system from the <a href="https://github.com/DanDreadless/atropos/releases" target="_blank">releases page</a>:
+        Windows, Linux or macOS, for Intel and AMD (<code>amd64</code>) or ARM (<code>arm64</code>) processors. Each holds the one
+        <code>atropos</code> binary and the licence texts of everything built into it. Check it against <code>SHA256SUMS</code> from the same page:
+      </p>
+      <pre>sha256sum -c SHA256SUMS --ignore-missing     # macOS: shasum -a 256 -c SHA256SUMS --ignore-missing
+Get-FileHash atropos-0.3.0-windows-amd64.zip  # Windows: compare with the line in SHA256SUMS</pre>
+      <p>
+        The binaries are not signed, so SmartScreen on Windows and Gatekeeper on macOS may warn the first time (on macOS,
+        <code>xattr -d com.apple.quarantine atropos</code> after unpacking). The build is reproducible: <code>scripts/build.sh</code>
+        at the release's tag gives the same bytes. <a href="https://github.com/DanDreadless/atropos/blob/main/CHANGELOG.md" target="_blank">CHANGELOG.md</a>
+        lists what is in each release and what has not been verified.
+      </p>
+      <p>Or build it with <a href="https://go.dev/dl/" target="_blank">Go 1.26 or later</a>:</p>
       <pre>go install github.com/DanDreadless/atropos@latest</pre>
       <p>or from a clone, which you need anyway for the demo case:</p>
       <pre>git clone https://github.com/DanDreadless/atropos.git
@@ -744,10 +757,10 @@ atropos report  --case case1 --format html -o case1-report.html</pre>
       <!-- ── Security ── -->
       <h2 id="security"><i class="bi bi-shield-lock me-2" style="color:var(--accent);"></i>Security Model</h2>
       <ul>
-        <li><strong>Local only.</strong> The interface listens on loopback addresses and refuses anything else. Every request needs the session token. To use it from another machine, tunnel to it: <code>ssh -L 8484:127.0.0.1:8484 host</code>.</li>
+        <li><strong>Local only.</strong> The interface listens on loopback addresses and refuses anything else, checking the address it actually listens on, not only the name it was given. Every request needs the session token, and requests from other sites, and from other ports on the same machine, are refused. To use it from another machine, tunnel to it: <code>ssh -L 8484:127.0.0.1:8484 host</code>.</li>
         <li><strong>One examiner per server.</strong> Whoever holds the token is the examiner named at start-up. Atropos is not a multi-user, network-facing service.</li>
         <li><strong>Evidence never runs in your browser.</strong> The interface never builds markup from evidence, a strict content security policy blocks inline script, addresses are shown as text and never opened, and only recognised picture formats are displayed.</li>
-        <li><strong>Evidence cannot take the tool down.</strong> Each file is parsed in a worker process with a time limit; archives stop unpacking at a size limit; damaged structures are bounded before they are decoded.</li>
+        <li><strong>Evidence cannot take the tool down.</strong> Each file is parsed in a worker process with a memory limit and a time limit; archives stop unpacking at a size limit; damaged structures are bounded before they are decoded.</li>
         <li><strong>Exports are defused.</strong> CSV values that would run as spreadsheet formulas are made safe.</li>
         <li><strong>Nothing is sent anywhere.</strong> No telemetry, no lookups, no reputation services.</li>
       </ul>
@@ -773,7 +786,7 @@ atropos report  --case case1 --format html -o case1-report.html</pre>
       <ul>
         <li><strong>Memory images are out of scope.</strong> Use Volatility, and add what it produces as a log if you want it on the timeline.</li>
         <li><strong>Not opened yet:</strong> LVM, XFS, Btrfs and Mac file systems, the ext journal, BitLocker volumes (named, not opened), and 7z archives.</li>
-        <li><strong>Pre-release:</strong> real data has come from one Windows 11 installation and public samples. Expect formats and corners it has not met.</li>
+        <li><strong>Preview:</strong> real data has come from one Windows 11 installation, public samples and public disk images (EnCase, FTK Imager and libewf, up to 134 GB). Expect formats and corners it has not met.</li>
         <li><strong>Scale:</strong> ten million events ingest in under seven minutes. The whole timeline and filters on a field (host, source, category) are counted in milliseconds at that size; a word that millions of events hold takes several seconds to count the first time it is searched for, and moments after that, while its first rows come at once. Rows load as you scroll and the page keeps the nearest 20,000, so zoom on the chart rather than scrolling the whole of it.</li>
       </ul>
 
@@ -782,7 +795,7 @@ atropos report  --case case1 --format html -o case1-report.html</pre>
       <pre>bash scripts/fetch-testdata.sh                  # public sample artefacts into testdata/ (not committed)
 go vet ./... &amp;&amp; go test ./... -timeout 300s
 bash scripts/uicheck/run.sh                     # drives the interface in headless Edge or Chrome; needs Node
-bash scripts/build.sh                           # release binaries for Windows, Linux and macOS into dist/
+bash scripts/build.sh                           # release archives for Windows, Linux and macOS into dist/ (needs Python 3)
 go run ./scripts/mkdemo -out DIR                # write the demo evidence again</pre>
       <p>Tests that need the samples skip when <code>testdata/</code> is absent. <code>scripts/compare/</code> holds the comparison scripts.</p>
 
