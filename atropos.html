@@ -477,6 +477,7 @@ go run . serve --case demo-case      # or ./atropos serve --case demo-case</pre>
         </table>
       </div>
       <ul>
+        <li><strong>Read its text</strong> shows the text Atropos indexed from an item, by line, with paging and a box to go to a line. Characters that are not drawn or that reorder text, such as a right-to-left override, are shown by their code.</li>
         <li><strong>Parse again</strong> reads an item afresh as a new run; the earlier run is kept and still verifies, and notes are carried to the same events of the new run.</li>
         <li><strong>After an upgrade</strong>, items read by an older version of a reader are marked, and one button, <strong>Bring N items up to date</strong>, parses them all again.</li>
         <li><strong>Exclude from case&hellip;</strong> takes an item that does not belong (the wrong machine's image) out of the timeline, the counts, exports, the report's timeline and the checks, with a reason. Nothing is deleted, it still verifies, the report lists it as excluded, and <strong>Include again</strong> brings it back.</li>
@@ -570,7 +571,7 @@ go run . serve --case demo-case      # or ./atropos serve --case demo-case</pre>
 <tr><td class="k"><strong>Program run from a temporary folder</strong></td><td><code>AppData\Local\Temp</code>, <code>Windows\Temp</code>, <code>\Temp</code></td></tr>
 <tr><td class="k"><strong>Tool often used by intruders</strong></td><td>PsExec, Mimikatz, ProcDump, rclone, ngrok, plink, AdFind, SharpHound and others, by name</td></tr>
 <tr><td class="k"><strong>Program file in a folder programs do not belong in</strong></td><td>The same staging folders, for files the file system shows but nothing shows running</td></tr>
-<tr><td class="k"><strong>Command of a kind attackers use, in a file's text</strong></td><td>The same command patterns, looked for in the text of files that have no events: <code>ConsoleHost_history.txt</code>, transcripts, scripts, batch files and logs. The finding opens the file</td></tr>
+<tr><td class="k"><strong>Command of a kind attackers use, in a file's text</strong></td><td>The same command patterns, looked for in the text of files that have no events: <code>ConsoleHost_history.txt</code>, transcripts, scripts, batch files and logs. The finding opens the file's text at the line, with each line it was found on marked</td></tr>
 <tr><td class="k"><strong>Program that came from the internet, and ran</strong></td><td>A program whose <code>Zone.Identifier</code> in the file table says zone 3, and which prefetch, ShimCache or another artefact shows running</td></tr>
 <tr><td class="k"><strong>Download the browser judged dangerous</strong></td><td>A download with a safety verdict other than "not dangerous" in the browser's history</td></tr>
 <tr><td class="k"><strong>Browser extension loaded from a folder or the command line</strong></td><td>An extension the browser's own settings record as unpacked or given on the command line, not installed from the store or by policy</td></tr>
