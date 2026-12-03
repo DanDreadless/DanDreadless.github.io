@@ -506,7 +506,7 @@ go run . serve --case demo-case      # or ./atropos serve --case demo-case</pre>
       <ul>
         <li><strong>E01:</strong> add every segment, in any order; they are matched by an identifier inside them. Every block is checked against its checksum and the content hash compared with the one the imaging tool stored: the first segment's notes say <em>verified</em> or <em>NOT VERIFIED</em> with both hashes.</li>
         <li><strong>Volume shadow copies</strong> appear as folders at the root of an NTFS volume (<code>&lt;shadow copy 1&gt;</code>&hellip;), oldest first. Browse one and add files from it; their origin names the copy, so an older hive sits beside the current one.</li>
-        <li><strong>FAT, exFAT and ext volumes</strong> go on the timeline as soon as the image is added, deleted entries included and marked. On ext, names of deleted files recovered from directory slack get their inode's times while the inode is unused.</li>
+        <li><strong>FAT, exFAT and ext volumes</strong> go on the timeline as soon as the image is added, deleted entries included and marked. On FAT, a deleted folder is looked into while its first cluster has not been reused, and folders left in free space with nothing naming them are listed under <code>$OrphanFolders</code>. On ext, names of deleted files recovered from directory slack get their inode's times while the inode is unused.</li>
         <li><strong>Differencing disks</strong> need their parent: add it too, and it is found by the identifier the two share.</li>
       </ul>
 
