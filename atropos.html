@@ -504,7 +504,7 @@ go run . serve --case demo-case      # or ./atropos serve --case demo-case</pre>
         (<code>.E01</code>, <code>.E02</code>&hellip;), a VHD or VHDX (fixed, dynamic or differencing; a VHDX copied while its log still held changes is read with them applied, without altering the file) or a VMDK, whether one file or a descriptor with the extent files it names (add them all from the same folder: extents are matched to the descriptor by name, as nothing inside them says which disk they belong to, and then checked by size). A VMDK snapshot is read through its parent disk, found by the identifier the two share, so add the parent's files as well.
       </p>
       <ul>
-        <li><strong>E01:</strong> add every segment, in any order; they are matched by an identifier inside them. Every block is checked against its checksum and the content hash compared with the one the imaging tool stored: the first segment's notes say <em>verified</em> or <em>NOT VERIFIED</em> with both hashes.</li>
+        <li><strong>E01:</strong> add every segment, in any order; they are matched by an identifier inside them. Every block is checked against its checksum and the content hash compared with the one the imaging tool stored: the first segment's notes say <em>verified</em> or <em>NOT VERIFIED</em> with both hashes. Progress is shown while a large image is read. <strong>Verify the image again</strong> on the Evidence tab, or <code>atropos verify --images</code>, reads it again without a new parse run and records the result in the audit log. Tried on public images written by EnCase 4 and 7 (two and four segments, up to 21.5 GB) and by libewf.</li>
         <li><strong>Volume shadow copies</strong> appear as folders at the root of an NTFS volume (<code>&lt;shadow copy 1&gt;</code>&hellip;), oldest first. Browse one and add files from it; their origin names the copy, so an older hive sits beside the current one.</li>
         <li><strong>FAT, exFAT and ext volumes</strong> go on the timeline as soon as the image is added, deleted entries included and marked. On FAT, a deleted folder is looked into while its first cluster has not been reused, and folders left in free space with nothing naming them are listed under <code>$OrphanFolders</code>. On ext, names of deleted files recovered from directory slack get their inode's times while the inode is unused.</li>
         <li><strong>Differencing disks</strong> need their parent: add it too, and it is found by the identifier the two share.</li>
@@ -707,7 +707,7 @@ go run . serve --case demo-case      # or ./atropos serve --case demo-case</pre>
             <tr><td class="k"><code>atropos analyse --case DIR [--check all|anomalies|timestamps|connections] [--tag] [--format text|json]</code></td><td>The checks and the connections between hosts. <code>--tag</code> tags what the anomaly checks find.</td></tr>
             <tr><td class="k"><code>atropos export --case DIR --format csv|jsonl|timesketch|bodyfile [--query TEXT] [--group NAME] -o FILE</code></td><td>Export a search or a group.</td></tr>
             <tr><td class="k"><code>atropos report --case DIR --format html|json -o FILE</code></td><td>The case report.</td></tr>
-            <tr><td class="k"><code>atropos verify --case DIR</code></td><td>The integrity check.</td></tr>
+            <tr><td class="k"><code>atropos verify --case DIR</code></td><td>The integrity check. With <code>--images</code>, also reads each E01 image in full again and compares it with the hash stored in it.</td></tr>
           </tbody>
         </table>
       </div>
@@ -715,7 +715,7 @@ go run . serve --case demo-case      # or ./atropos serve --case demo-case</pre>
       <ul>
         <li><code>--examiner NAME</code>: recorded in the audit log (your login name otherwise).</li>
         <li><code>--local-zone ZONE</code>: an IANA zone (<code>Europe/London</code>) for local times the evidence does not place.</li>
-        <li><code>--parse-timeout D</code> (default 30m), <code>--max-unpack-gb N</code> (default 64), <code>--worker-memory-gb N</code> (default 8; 0 for no limit): limits for serve and ingest. A file whose parser needs more time or memory than allowed fails with a note saying which, and everything else carries on.</li>
+        <li><code>--parse-timeout D</code> (default 30m), <code>--max-unpack-gb N</code> (default 64), <code>--worker-memory-gb N</code> (default 8; 0 for no limit): limits for serve and ingest. A file whose parser needs more time or memory than allowed fails with a note saying which, and everything else carries on. The time limit counts from the parser's last report of progress, so verifying a very large image is not cut off.</li>
       </ul>
       <p>A typical scripted triage:</p>
       <pre>atropos ingest  --case case1 --examiner jsmith --host WS-042 --detail time_zone=Europe/London E:\triage\WS-042
