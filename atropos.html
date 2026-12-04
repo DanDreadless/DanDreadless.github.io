@@ -796,7 +796,7 @@ atropos report  --case case1 --format html -o case1-report.html</pre>
       <ul>
         <li><strong>Eric Zimmerman's tools:</strong> EvtxECmd (278 public logs), PECmd (prefetch, including volumes), MFTECmd, AppCompatCacheParser, SBECmd, RBCmd, JLECmd, LECmd (shortcuts), SrumECmd, and RECmd's batch output for registry key times, UserAssist, BAM, recent-file lists and MountPoints2.</li>
         <li><strong>Plaso</strong> over the public sample artefacts: every Plaso time either matches or is explained.</li>
-        <li><strong>The Sleuth Kit</strong> on FAT, ext and NTFS volumes; <strong>python-evtx</strong> on recovered event records; <strong>libvshadow</strong>, <strong>Dissect</strong>, <strong>regipy</strong> and Windows itself for transaction-log recovery.</li>
+        <li><strong>The Sleuth Kit</strong> on FAT, ext and NTFS volumes (for ext, Debian's public cloud image as well as test volumes: every name, deleted names, files with no name, the journal's transactions, and a replayed journal against e2fsck's); <strong>python-evtx</strong> on recovered event records; <strong>libvshadow</strong>, <strong>Dissect</strong>, <strong>regipy</strong> and Windows itself for transaction-log recovery.</li>
       </ul>
       <p>Comparisons have found real bugs in Atropos, which were fixed with a test each, and occasionally in the other tool. What has not been compared yet is listed too.</p>
 
