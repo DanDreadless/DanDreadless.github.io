@@ -74,7 +74,7 @@
       <img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="License: Apache 2.0">
       <img src="https://img.shields.io/badge/Go-1.26+-00ADD8?logo=go&logoColor=white" alt="Go 1.26+">
       <img src="https://img.shields.io/badge/Windows%20%7C%20Linux%20%7C%20macOS-555" alt="Windows, Linux, macOS">
-      <img src="https://img.shields.io/badge/status-preview%200.4.0-orange" alt="Status: preview, 0.4.0">
+      <img src="https://img.shields.io/badge/status-preview%200.5.0-orange" alt="Status: preview, 0.5.0">
     </div>
   </div>
 </div>
@@ -147,7 +147,7 @@
         <li><strong>Checks no single artefact can make</strong>: programs where they should not be, commands attackers use, file times that contradict each other.</li>
         <li><strong>A case report</strong> in one HTML file, with hashes, versions, your notes and the verification result.</li>
       </ul>
-      <div class="callout"><strong>Open-source (Apache 2.0):</strong> source, issues and releases at <a href="https://github.com/DanDreadless/atropos" target="_blank">github.com/DanDreadless/atropos</a>. Atropos is a <strong>preview</strong> (0.3.0): it is tested against public sample artefacts, public disk images and a small amount of real data, and compared record by record with established tools (see <a href="#verified">How It Is Checked</a>), but it has not yet been used on casework. Check what matters against a second tool.</div>
+      <div class="callout"><strong>Open-source (Apache 2.0):</strong> source, issues and releases at <a href="https://github.com/DanDreadless/atropos" target="_blank">github.com/DanDreadless/atropos</a>. Atropos is a <strong>preview</strong> (0.5.0): it is tested against public sample artefacts, public disk images and a small amount of real data, and compared record by record with established tools (see <a href="#verified">How It Is Checked</a>), but it has not yet been used on casework. Check what matters against a second tool.</div>
 
       <!-- ── Principles ── -->
       <h2 id="principles"><i class="bi bi-shield-check me-2" style="color:var(--accent);"></i>How It Treats Evidence</h2>
@@ -168,7 +168,7 @@
         <code>atropos</code> binary and the licence texts of everything built into it. Check it against <code>SHA256SUMS</code> from the same page:
       </p>
       <pre>sha256sum -c SHA256SUMS --ignore-missing     # macOS: shasum -a 256 -c SHA256SUMS --ignore-missing
-Get-FileHash atropos-0.4.0-windows-amd64.zip  # Windows: compare with the line in SHA256SUMS</pre>
+Get-FileHash atropos-0.5.0-windows-amd64.zip  # Windows: compare with the line in SHA256SUMS</pre>
       <p>
         The binaries are not signed, so SmartScreen on Windows and Gatekeeper on macOS may warn the first time (on macOS,
         <code>xattr -d com.apple.quarantine atropos</code> after unpacking). The build is reproducible: <code>scripts/build.sh</code>
